@@ -5,15 +5,15 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Status:** v0.1.0 — working single-node mini-SIEM (ingestion, detection, dashboard, optional JWT auth, per-IP rate limiting) with 141 passing tests; local-first by design and not yet hardened for multi-node or internet-facing deployment.
+**Status:** v0.1.0. A working single-node mini-SIEM (ingestion, detection, dashboard, optional JWT auth, per-IP rate limiting) with 141 passing tests. It is built for local use and is not yet hardened for multi-node or internet-facing deployment.
 
-Real-time threat intelligence platform that ingests system logs, runs ML-based anomaly detection and deterministic rule evaluation, and surfaces security events through a live dashboard with WebSocket push.
+ThreatScope is a real-time threat intelligence platform. It ingests system logs, runs ML-based anomaly detection and deterministic rules over them, and pushes security events to a live dashboard over WebSocket.
 
-Built to solve the visibility gap for environments that need more than raw log files but can't justify enterprise SIEM pricing. Runs entirely offline with zero external dependencies or API keys required.
+It is meant for setups that need more than raw log files but can't justify enterprise SIEM pricing. Everything runs offline, with no external services or API keys required.
 
 ## Screenshots
 
-Captured from a live run in demo mode (`make demo`) with real log lines tailed in — the alerts below were raised by the rule engine and DNS classifier, not seeded.
+Captured from a live run in demo mode (`make demo`) with real log lines tailed in. The alerts shown were raised by the rule engine and DNS classifier during the run, not seeded.
 
 ![Dashboard overview: stats cards, threat timeline, event heatmap, and network map](docs/screenshots/dashboard-overview.png)
 
@@ -21,24 +21,20 @@ Captured from a live run in demo mode (`make demo`) with real log lines tailed i
 
 ![Active alerts (SSH brute force, DNS tunneling, DGA) with top source IPs](docs/screenshots/alerts-top-sources.png)
 
----
-
-## Table of Contents
+## Table of contents
 
 - [Architecture](#architecture)
-- [Detection Capabilities](#detection-capabilities)
-- [Tech Stack](#tech-stack)
-- [Quick Start](#quick-start)
+- [Detection capabilities](#detection-capabilities)
+- [Tech stack](#tech-stack)
+- [Quick start](#quick-start)
 - [Usage](#usage)
-- [API Reference](#api-reference)
+- [API reference](#api-reference)
 - [Testing](#testing)
-- [Security Posture](#security-posture)
-- [Project Structure](#project-structure)
-- [Desktop App](#desktop-app)
+- [Security posture](#security-posture)
+- [Project structure](#project-structure)
+- [Desktop app](#desktop-app)
 - [CI/CD](#cicd)
 - [License](#license)
-
----
 
 ## Architecture
 
@@ -87,50 +83,44 @@ Captured from a live run in demo mode (`make demo`) with real log lines tailed i
               └──────────────────────────────────────┘
 ```
 
-**Data flow:** Log files are tailed in real time by a watchdog-based collector that detects log rotation via inode tracking. Each file is routed to the appropriate parser by name (auth, dns, syslog fallback), which emits a `NormalizedEvent` frozen dataclass. Events are published to an in-memory async event bus backed by a bounded ring buffer. Downstream subscribers consume events concurrently: the ML pipeline and rule engine run detections, the event persister batch-writes every event to SQLite (keeping the FTS5 index in sync via triggers), and WebSocket/SSE clients receive live pushes. Detections generate alerts persisted alongside the events. The FastAPI layer exposes REST endpoints with full-text search (FTS5) and real-time push via WebSocket.
+A watchdog-based collector tails the log files in real time and detects log rotation by tracking inodes. Each file goes to a parser chosen by its name (auth, dns, or the syslog fallback), and the parser emits a `NormalizedEvent` frozen dataclass. Events are published to an in-memory async event bus backed by a bounded ring buffer. Subscribers consume them concurrently: the ML pipeline and rule engine run detections, the event persister batch-writes every event to SQLite (triggers keep the FTS5 index in sync), and WebSocket/SSE clients receive live pushes. Alerts from the detectors are stored alongside the events. The FastAPI layer serves REST endpoints with full-text search (FTS5) and pushes events live over WebSocket.
 
----
+## Detection capabilities
 
-## Detection Capabilities
+### ML-based detectors
 
-### ML-Based Detectors
-
-| Detector | Model | How It Works |
+| Detector | Model | How it works |
 |----------|-------|-------------|
-| **Login Anomaly** | Isolation Forest | Extracts temporal and behavioral features from auth events (hour-of-day, day-of-week, IP frequency, success/failure ratio). Trains on a rolling 30-day baseline. Anomaly scores normalized to `[0.0, 1.0]`. |
-| **Network Traffic** | Z-score + Isolation Forest | Maintains a rolling baseline of traffic snapshots (bytes in/out, packet counts, unique IPs, port entropy). Per-feature Z-scores flag individual spikes; Isolation Forest catches multi-dimensional anomalies the Z-scores miss. |
-| **DNS Classification** | Random Forest + Heuristics | Feature vector includes Shannon entropy, label length, digit ratio, consonant ratio, hex pattern density, and dot count. Classifies queries as `NORMAL`, `TUNNELING`, or `DGA`. Heuristic fallback ensures detection works without training data. Fed by the dnsmasq query-log parser (see [Ingesting Real Logs](#ingesting-real-logs)). |
+| Login anomaly | Isolation Forest | Extracts temporal and behavioral features from auth events (hour-of-day, day-of-week, IP frequency, success/failure ratio). Trains on a rolling 30-day baseline. Anomaly scores are normalized to `[0.0, 1.0]`. |
+| Network traffic | Z-score + Isolation Forest | Keeps a rolling baseline of traffic snapshots (bytes in/out, packet counts, unique IPs, port entropy). Per-feature Z-scores flag individual spikes, and the Isolation Forest catches multi-dimensional anomalies the Z-scores miss. |
+| DNS classification | Random Forest + Heuristics | The feature vector includes Shannon entropy, label length, digit ratio, consonant ratio, hex pattern density, and dot count. Queries are classified as `NORMAL`, `TUNNELING`, or `DGA`. A heuristic fallback keeps detection working without training data. Fed by the dnsmasq query-log parser (see [Ingesting real logs](#ingesting-real-logs)). |
 
-### Rule-Based Detectors
+### Rule-based detectors
 
-| Rule | Trigger Condition | Severity |
+| Rule | Trigger condition | Severity |
 |------|-------------------|----------|
 | `BRUTE_001` | >10 SSH failures from same IP within 5 minutes | High |
 | `PRIV_001` | sudo failure followed by sudo success from same user within 3 minutes | Critical |
 | `SCAN_001` | >50 unique destination ports from same IP within 1 minute | Medium |
 | `EXFIL_001` | Outbound transfer volume >3 standard deviations above baseline | High |
 
-Rules use sliding time windows with per-key grouping (source IP, username) and automatic window reset after trigger.
+Rules use sliding time windows grouped per key (source IP or username), and a rule's window resets after it fires.
 
----
-
-## Tech Stack
+## Tech stack
 
 | Layer | Technology | Why |
 |-------|-----------|-----|
-| **Backend** | Python 3.11+, FastAPI, uvicorn | Async-native, high throughput, type-safe with `from __future__ import annotations` |
-| **Storage** | SQLite with WAL mode, FTS5 | Zero-config, ACID-compliant, full-text search on event fields without an external search engine |
-| **ML** | scikit-learn, NumPy | Industry-standard implementations of Isolation Forest and Random Forest |
-| **Event Bus** | asyncio Queue + deque ring buffer | Lock-free pub-sub with bounded memory, back-pressure for slow consumers |
-| **Frontend** | React 19, TypeScript (strict), Vite, Tailwind CSS | Type-safe components, sub-second HMR, utility-first styling |
-| **Visualization** | Recharts, D3.js (force layout) | Recharts for time-series/bar charts, D3 for the interactive network topology graph |
-| **Desktop** | Tauri 2.x (Rust) | ~10MB binary vs Electron's ~150MB, native system tray and notifications |
-| **CI/CD** | GitHub Actions | Python 3.11/3.12/3.13 matrix, frontend type-check + build, cross-platform Tauri releases |
-| **Quality** | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 141 tests across unit, integration, and security suites |
+| Backend | Python 3.11+, FastAPI, uvicorn | Async-native, high throughput, type-safe with `from __future__ import annotations` |
+| Storage | SQLite with WAL mode, FTS5 | Zero-config, ACID-compliant, full-text search on event fields without an external search engine |
+| ML | scikit-learn, NumPy | Standard implementations of Isolation Forest and Random Forest |
+| Event bus | asyncio Queue + deque ring buffer | Lock-free pub-sub with bounded memory and back-pressure for slow consumers |
+| Frontend | React 19, TypeScript (strict), Vite, Tailwind CSS | Typed components, sub-second HMR, utility-first styling |
+| Visualization | Recharts, D3.js (force layout) | Recharts for time-series and bar charts, D3 for the interactive network topology graph |
+| Desktop | Tauri 2.x (Rust) | ~10MB binary vs Electron's ~150MB, native system tray and notifications |
+| CI/CD | GitHub Actions | Python 3.11/3.12/3.13 matrix, frontend type-check + build, cross-platform Tauri releases |
+| Quality | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 141 tests across unit, integration, and security suites |
 
----
-
-## Quick Start
+## Quick start
 
 ### Prerequisites
 
@@ -154,7 +144,7 @@ pip install -r requirements.txt
 python3 -m api.main --demo
 ```
 
-The `--demo` flag seeds ~450 synthetic events on startup (brute force attacks, port scans, DNS queries, baseline traffic) and replays a live attack burst through the event bus, so the dashboard has data — and the detectors have fired real alerts — immediately.
+The `--demo` flag seeds ~450 synthetic events on startup (brute force attacks, port scans, DNS queries, baseline traffic) and replays a live attack burst through the event bus. The dashboard has data right away, and the detectors have already fired real alerts.
 
 ### Frontend
 
@@ -164,13 +154,11 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173` — the dashboard connects to the API at `http://127.0.0.1:8000` and begins streaming events in real time.
-
----
+Open `http://localhost:5173`. The dashboard connects to the API at `http://127.0.0.1:8000` and starts streaming events in real time.
 
 ## Usage
 
-### Server Options
+### Server options
 
 ```bash
 python3 -m api.main [OPTIONS]
@@ -181,9 +169,9 @@ python3 -m api.main [OPTIONS]
   --port     Bind port (default: 8000)
 ```
 
-### Ingesting Real Logs
+### Ingesting real logs
 
-The server tails these files by default, skipping any that don't exist:
+By default the server tails these files and skips any that don't exist:
 
 | Path | Parser | Events produced |
 |------|--------|-----------------|
@@ -191,41 +179,39 @@ The server tails these files by default, skipping any that don't exist:
 | `/var/log/syslog` | Syslog | `syslog_<process>` with keyword-inferred severity |
 | `/var/log/dnsmasq.log` | DNS | `dns_query` with domain, record type, and client IP |
 
-Override the list with a comma-separated `THREATSCOPE_LOG_SOURCES`. Files are routed to a parser by name: `auth`/`secure` → auth parser, `dns` → dnsmasq parser, anything else → syslog parser.
+To change the list, set `THREATSCOPE_LOG_SOURCES` to comma-separated paths. Each file's parser is picked from its name: names containing `auth`/`secure` go to the auth parser, `dns` to the dnsmasq parser, and anything else to the syslog parser.
 
 ```bash
 export THREATSCOPE_LOG_SOURCES="/var/log/secure,/var/log/dnsmasq.log"
 python3 -m api.main
 ```
 
-**DNS source setup:** the DNS parser reads dnsmasq query logs — the sensible default for home-lab and small-office resolvers (also the resolver inside Pi-hole). Enable query logging in `/etc/dnsmasq.conf`:
+The DNS parser reads dnsmasq query logs. dnsmasq is a sensible default for home-lab and small-office resolvers, and it is also the resolver inside Pi-hole. To use it as a source, enable query logging in `/etc/dnsmasq.conf`:
 
 ```
 log-queries
 log-facility=/var/log/dnsmasq.log
 ```
 
-Both dnsmasq line shapes are handled — syslog-routed (`Apr  9 14:22:01 gateway dnsmasq[817]: query[A] example.com from 192.168.1.50`) and direct `log-facility` files (no hostname field). Only client-attributed `query[...]` lines become events; `forwarded`/`reply`/`cached` chatter is ignored. Queries for tunnel-capable record types (`TXT`, `NULL`, `ANY`) are ingested at `low` severity instead of `info`, and every query's domain flows through the DNS tunneling/DGA classifier.
+The parser handles both dnsmasq line shapes: syslog-routed lines (`Apr  9 14:22:01 gateway dnsmasq[817]: query[A] example.com from 192.168.1.50`) and direct `log-facility` files, which have no hostname field. Only client-attributed `query[...]` lines become events; `forwarded`/`reply`/`cached` lines are ignored. Queries for tunnel-capable record types (`TXT`, `NULL`, `ANY`) are ingested at `low` severity instead of `info`, and every queried domain goes through the DNS tunneling/DGA classifier.
 
 Note: reading files under `/var/log` may require running the server with elevated privileges or adding your user to the appropriate group (e.g. `adm` on Debian/Ubuntu).
 
-### Dashboard Widgets
+### Dashboard widgets
 
 | Widget | Description |
 |--------|------------|
-| **Stats Cards** | Total events, last-hour count, open alerts, critical alert count |
-| **Threat Timeline** | Stacked area chart of events bucketed by severity over time |
-| **Activity Heatmap** | 24-hour x 7-day grid with color intensity mapped to event volume |
-| **Network Map** | Force-directed graph of IP communication — blue nodes are internal, red are external |
-| **Live Feed** | Real-time WebSocket event stream with connection status indicator |
-| **Alerts Table** | Active alerts with one-click acknowledge and expandable threat narratives |
-| **Top Sources** | Horizontal bar chart of the most active source IPs |
+| Stats Cards | Total events, last-hour count, open alerts, critical alert count |
+| Threat Timeline | Stacked area chart of events bucketed by severity over time |
+| Activity Heatmap | 24-hour x 7-day grid with color intensity mapped to event volume |
+| Network Map | Force-directed graph of IP communication; blue nodes are internal, red are external |
+| Live Feed | Real-time WebSocket event stream with connection status indicator |
+| Alerts Table | Active alerts with one-click acknowledge and expandable threat narratives |
+| Top Sources | Horizontal bar chart of the most active source IPs |
 
----
+## API reference
 
-## API Reference
-
-All endpoints are prefixed with `/api/v1`.
+REST endpoints are prefixed with `/api/v1`. The WebSocket (`/ws/events`) and the health check (`/health`) are served at the root.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -233,7 +219,7 @@ All endpoints are prefixed with `/api/v1`.
 | `GET` | `/api/v1/events/stream` | SSE stream of real-time events |
 | `GET` | `/api/v1/events/{id}` | Retrieve a single event by ID |
 | `GET` | `/api/v1/alerts` | List alerts with severity/status filters |
-| `POST` | `/api/v1/alerts/{id}/ack` | Acknowledge an alert |
+| `POST` | `/api/v1/alerts/{id}/acknowledge` | Acknowledge an alert |
 | `GET` | `/api/v1/stats/overview` | Dashboard summary statistics |
 | `GET` | `/api/v1/stats/heatmap` | 24h x 7d activity heatmap data |
 | `GET` | `/api/v1/anomalies` | List anomalies by minimum score |
@@ -241,11 +227,9 @@ All endpoints are prefixed with `/api/v1`.
 | `WS` | `/ws/events` | WebSocket push for real-time events (50 connection limit, keepalive pings) |
 | `GET` | `/health` | Health check |
 
-**Search parameters:** `q` (FTS5 query), `severity`, `source`, `event_type`, `source_ip`, `start`/`end` (ISO 8601), `sort`, `order`, `limit`, `offset`.
+The search endpoint accepts `q` (FTS5 query), `severity`, `source`, `event_type`, `source_ip`, `start`/`end` (ISO 8601), `sort`, `order`, `limit`, and `offset`.
 
-When `--debug` is enabled, interactive API docs are available at `/docs`.
-
----
+With `--debug`, interactive API docs are served at `/docs`.
 
 ## Testing
 
@@ -268,7 +252,7 @@ npx tsc --noEmit    # type check
 npm run build       # production build
 ```
 
-**140 tests** covering:
+The 141 tests cover:
 - Parser correctness (auth log, syslog, dnsmasq DNS queries, parser routing, edge cases, immutability)
 - Event bus pub-sub (subscribe, unsubscribe, ring buffer eviction, slow consumers)
 - Event persistence (bus-to-SQLite writes, FTS indexing of persisted rows, bad-event isolation)
@@ -281,28 +265,24 @@ npm run build       # production build
 - Config (log source defaults and env overrides)
 - Security (JWT verification, scope enforcement, rate-limit 429s, WebSocket-handshake auth, auth-disabled passthrough)
 
----
-
-## Security Posture
-
-This is a security tool — its own attack surface is hardened accordingly.
+## Security posture
 
 | Concern | Mitigation |
 |---------|-----------|
-| **SQL Injection** | All database queries use parameterized placeholders. Zero string interpolation in SQL. |
-| **Input Validation** | Regex-validated event IDs, allowlisted enum values for severity/source/sort, `Query` constraints on all parameters. |
-| **XSS** | React's JSX escaping by default. Raw log content rendered as text, never `dangerouslySetInnerHTML`. |
-| **Authentication** | Optional HS256 JWT bearer-token auth (`api/middleware/auth.py`). Tokens carry a `read` or `admin` scope and an expiry. Read-only routes require `read`; mutating/config routes require `admin`. Config-gated — see below. |
-| **Rate Limiting** | Per-IP fixed-window limiter honoring `rate_limit_per_minute` (`api/middleware/ratelimit.py`). Over-budget requests get `429 Too Many Requests` with a `Retry-After` header. |
-| **Connection Limits** | WebSocket connections hard-capped at 50 concurrent. |
-| **CORS** | Restricted to configured dashboard origin. No wildcard origins in production. |
-| **Resource Exhaustion** | Bounded event bus ring buffer (10K). Slow WebSocket consumers are dropped, not buffered indefinitely. |
-| **File Access** | Log tailer only reads explicitly registered paths. No user-controlled file reads. |
-| **Static Analysis** | ruff `S` rules (Bandit) enabled in CI — catches hardcoded secrets, insecure function usage, and common vulnerability patterns. |
+| SQL injection | All database queries use parameterized placeholders. Zero string interpolation in SQL. |
+| Input validation | Regex-validated event IDs, allowlisted enum values for severity/source/sort, `Query` constraints on all parameters. |
+| XSS | React's JSX escaping by default. Raw log content is rendered as text, never through `dangerouslySetInnerHTML`. |
+| Authentication | Optional HS256 JWT bearer-token auth (`api/middleware/auth.py`). Tokens carry a `read` or `admin` scope and an expiry. Read-only routes require `read`; mutating/config routes require `admin`. Off unless configured (see below). |
+| Rate limiting | Per-IP fixed-window limiter honoring `rate_limit_per_minute` (`api/middleware/ratelimit.py`). Over-budget requests get `429 Too Many Requests` with a `Retry-After` header. |
+| Connection limits | WebSocket connections are capped at 50 concurrent. |
+| CORS | Restricted to the configured dashboard origin. No wildcard origins in production. |
+| Resource exhaustion | Bounded event bus ring buffer (10K). Slow WebSocket consumers are dropped, not buffered indefinitely. |
+| File access | The log tailer only reads explicitly registered paths. No user-controlled file reads. |
+| Static analysis | ruff `S` rules (Bandit) run in CI and catch hardcoded secrets, insecure function usage, and common vulnerability patterns. |
 
 ### Authentication
 
-JWT authentication is **config-gated**: it activates only when a non-empty `THREATSCOPE_JWT_SECRET` is set. With no secret configured (the default), the API serves the local demo and dashboard without tokens — so `python -m api.main --demo` and local development need no setup. When a secret *is* present, every request to a protected route must carry a valid token.
+JWT authentication only turns on when `THREATSCOPE_JWT_SECRET` is set to a non-empty value. With no secret configured (the default), the API serves the local demo and dashboard without tokens, so `python -m api.main --demo` and local development need no setup. Once a secret is set, every request to a protected route must carry a valid token.
 
 ```bash
 # Enable auth by setting a strong secret (32+ bytes recommended).
@@ -318,20 +298,18 @@ curl -H "Authorization: Bearer <token>" http://127.0.0.1:8000/api/v1/stats/overv
 
 | Scope | Grants access to |
 |-------|------------------|
-| `read` | `GET` routes — search, stats, anomalies, alert listing, SSE/WS streams |
-| `admin` | Everything `read` allows **plus** mutating routes (e.g. `POST /api/v1/alerts/{id}/acknowledge`) |
+| `read` | `GET` routes: search, stats, anomalies, alert listing, SSE/WS streams |
+| `admin` | Everything `read` allows, plus mutating routes (e.g. `POST /api/v1/alerts/{id}/acknowledge`) |
 
-Scope is enforced by HTTP method: read methods (`GET`/`HEAD`) require `read`; mutating methods (`POST`/`PUT`/`PATCH`/`DELETE`) require `admin`. Missing or malformed tokens return `401` with a `WWW-Authenticate: Bearer` header; valid-but-under-scoped tokens return `403`. The `/health` probe is always public. WebSocket (`/ws/events`) and SSE (`/api/v1/events/stream`) clients that cannot set an `Authorization` header may pass the token as a `?token=` query parameter.
+Scope is enforced by HTTP method: read methods (`GET`/`HEAD`) require `read`, and mutating methods (`POST`/`PUT`/`PATCH`/`DELETE`) require `admin`. Missing or malformed tokens return `401` with a `WWW-Authenticate: Bearer` header; valid tokens with too narrow a scope return `403`. The `/health` probe is always public. WebSocket (`/ws/events`) and SSE (`/api/v1/events/stream`) clients that cannot set an `Authorization` header may pass the token as a `?token=` query parameter.
 
-### Rate Limiting
+### Rate limiting
 
-A per-IP fixed-window limiter caps each client to `THREATSCOPE_RATE_LIMIT` requests per 60-second window (default 60). Exceeding the budget returns `429 Too Many Requests` with a `Retry-After` header. Set `THREATSCOPE_RATE_LIMIT=0` to disable. Counters are in-process — this is a single-node limiter; horizontally scaled deployments should add a shared store or front the API with a proxy-level limiter.
+A per-IP fixed-window limiter caps each client at `THREATSCOPE_RATE_LIMIT` requests per 60-second window (default 60). Going over returns `429 Too Many Requests` with a `Retry-After` header. Set `THREATSCOPE_RATE_LIMIT=0` to disable it. Counters are kept in process, so this only limits a single node. A horizontally scaled deployment should add a shared store or put a proxy-level limiter in front of the API.
 
-**Deployment note:** the server binds to `127.0.0.1` by default. Exposing the API beyond localhost should be done with `THREATSCOPE_JWT_SECRET` set and, ideally, behind a TLS-terminating reverse proxy.
+**Deployment note:** the server binds to `127.0.0.1` by default. If you expose the API beyond localhost, set `THREATSCOPE_JWT_SECRET` and ideally put it behind a TLS-terminating reverse proxy.
 
----
-
-## Project Structure
+## Project structure
 
 ```
 threatscope/
@@ -392,9 +370,7 @@ threatscope/
 └── requirements.txt          # Python dependencies
 ```
 
----
-
-## Desktop App
+## Desktop app
 
 ThreatScope includes a [Tauri 2.x](https://v2.tauri.app/) desktop shell:
 
@@ -407,24 +383,20 @@ config declares the Python API as a sidecar binary (`externalBin`), but the
 packaging step that would produce it (PyInstaller per platform) is not wired
 into the release pipeline, so `npx tauri build` currently fails at the
 bundling stage. Until that lands, run the stack from source (`make dev` /
-`make demo`) — it is the fully supported path.
-
----
+`make demo`), which is the fully supported path.
 
 ## CI/CD
 
-**Continuous Integration** runs on every push and PR to `main`:
+CI runs on every push and pull request to `main`:
 
-- **Backend:** ruff lint, mypy strict type checking, pytest across Python 3.11, 3.12, and 3.13
-- **Frontend:** TypeScript strict compilation, Vite production build
+- Backend: ruff lint, mypy strict type checking, pytest across Python 3.11, 3.12, and 3.13
+- Frontend: TypeScript strict compilation, Vite production build
 
-**Release** pipeline triggers on version tags (`v*`):
+The release pipeline triggers on version tags (`v*`):
 
-- Attempts native desktop builds for Linux, macOS, and Windows
-- Currently blocked on the API sidecar packaging step (see
-  [Desktop App](#desktop-app)) — v0.1.0 is a source release
-
----
+- It attempts native desktop builds for Linux, macOS, and Windows.
+- These builds are currently blocked on the API sidecar packaging step (see
+  [Desktop app](#desktop-app)), so v0.1.0 is a source release.
 
 ## License
 
