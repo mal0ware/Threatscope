@@ -119,20 +119,37 @@ _EXFIL_MIN_FOLD = 10.0
 # been raised for the start of the run by then. Same count as the minimum
 # baseline, so the new history is exactly big enough to score against.
 _EXFIL_REBASELINE_STREAK = _EXFIL_MIN_BASELINE
+# A flow stamped more than this far past the host's latest flow is treated as
+# clock skew when timing alert dedupe. A day matches how long an idle host's
+# baseline is kept, so a real gap that long starts from a fresh baseline.
+_EXFIL_MAX_CLOCK_JUMP = 86400.0
 
 
 class _FlowBaseline:
     """Robust rolling baseline of one host's per-flow outbound bytes."""
 
-    __slots__ = ("_values", "_streak", "last_seen", "quiet_until")
+    __slots__ = ("_values", "_streak", "_latest", "last_seen", "quiet_until")
 
     def __init__(self) -> None:
         self._values: deque[float] = deque(maxlen=_EXFIL_MAX_BASELINE)
         self._streak: list[float] = []
+        self._latest: float | None = None
         self.last_seen = 0.0
         # Event time (seconds) before which further alerts for this host are
         # suppressed, so one long upload raises one alert per rule window.
         self.quiet_until = -math.inf
+
+    def clock(self, t: float) -> float:
+        """Record a flow's event time; return a skew-resistant "now" for this host.
+
+        A stamp more than _EXFIL_MAX_CLOCK_JUMP past the latest accepted one
+        is treated as a bad clock: it does not advance the host's time, and
+        the latest accepted time is returned instead.
+        """
+        if self._latest is None or t <= self._latest + _EXFIL_MAX_CLOCK_JUMP:
+            self._latest = t if self._latest is None else max(self._latest, t)
+            return t
+        return self._latest
 
     def __len__(self) -> int:
         return len(self._values)
@@ -280,16 +297,20 @@ class RuleEngine:
         if baseline is None:
             baseline = self._flow_baselines[group_key] = _FlowBaseline()
         baseline.last_seen = seen_at
+        t = event_seconds(event.timestamp)
+        host_now = baseline.clock(t)
         z = baseline.score(value, rule.threshold)
         if z is None or z <= rule.threshold:
             baseline.add(value)
             return None
         if baseline.flagged(value):
             logger.info("Rule %s: re-baselined %s after a sustained shift", rule.rule_id, group_key)
-        t = event_seconds(event.timestamp)
         if t < baseline.quiet_until:
             return None
-        baseline.quiet_until = t + rule.window_seconds
+        # Measured on the host's skew-resistant clock, not blindly on this
+        # flow's own stamp, so a flow dated months ahead cannot silence the
+        # host for months.
+        baseline.quiet_until = host_now + rule.window_seconds
         logger.warning(
             "Rule %s triggered: %s (key=%s, bytes_out=%d, z=%.1f)",
             rule.rule_id, rule.name, group_key, int(value), z,

@@ -288,6 +288,12 @@ class TestExfilBaselineRobustness:
         later = _flow(start + timedelta(minutes=11), "10.0.0.5", 50_000_000)
         assert any(m.rule.rule_id == "EXFIL_001" for m in engine.evaluate(later))
 
+    def test_future_stamped_flow_does_not_silence_the_host(self):
+        engine = RuleEngine()
+        self._learn(engine)
+        assert self._fires(engine, "10.0.0.5", 300 * 24 * 60, 50_000_000)  # +300 days
+        assert self._fires(engine, "10.0.0.5", 60, 50_000_000)
+
     def test_dedupe_is_per_host(self):
         engine = RuleEngine()
         self._learn(engine, "10.0.0.5")

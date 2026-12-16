@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Status:** v0.1.0. A working single-node mini-SIEM (ingestion, detection, dashboard, optional JWT auth, per-IP rate limiting) with 190 passing tests. It is built for local use and is not yet hardened for multi-node or internet-facing deployment.
+**Status:** v0.1.0. A working single-node mini-SIEM (ingestion, detection, dashboard, optional JWT auth, per-IP rate limiting) with 191 passing tests. It is built for local use and is not yet hardened for multi-node or internet-facing deployment.
 
 ThreatScope is a real-time threat intelligence platform. It ingests system logs, runs ML-based anomaly detection and deterministic rules over them, and pushes security events to a live dashboard over WebSocket.
 
@@ -147,7 +147,7 @@ Known misses, which the runner prints as `GAP`:
 - Brute force that is slow (one guess a minute), spread over many IPs, or collapsed by rsyslog into "message repeated N times" lines.
 - `PRIV_001` misses "user NOT in sudoers" attempts, because no success follows them. It fires when an admin mistypes a sudo password once, which matches the rule as written.
 - `SCAN_001` misses slow scans and horizontal sweeps of one port across many hosts.
-- `EXFIL_001` has a cold start: a host's first 30 flows go into its history without being scored, so a bulk upload from a host with no flow history yet is missed. It also fires on the heavy tail of ordinary browsing. After 30 flagged flows in a row it treats the new size as normal for that host, so a sustained exfiltration is alerted on for its first few windows and then accepted. Chunks of a split upload that stay under the threshold still join the host's history, so a long chunked upload is flagged less and less as it goes on.
+- `EXFIL_001` has a cold start: a host's first 30 flows go into its history without being scored, so a bulk upload from a host with no flow history yet is missed. It also fires on the heavy tail of ordinary browsing. After 30 flagged flows in a row it treats the new size as normal for that host. That is also an evasion route: an attacker who sends 30 large flows back to back, with no ordinary traffic in between, gets at least one alert and is then accepted as the host's new normal, so later uploads at that size go unflagged. Chunks of a split upload that stay under the threshold still join the host's history, so a long chunked upload is flagged less and less as it goes on.
 - The DNS heuristics miss tunnels that split data into short labels and letters-only DGA names. They flag UUID-style SaaS hostnames as DGA and MD5 hash lookups as tunnels.
 - Nothing looks for persistence, such as a malicious cron job or a new UID-0 account.
 
@@ -163,7 +163,7 @@ Known misses, which the runner prints as `GAP`:
 | Visualization | Recharts, D3.js (force layout) | Recharts for time-series and bar charts, D3 for the interactive network topology graph |
 | Desktop | Tauri 2.x (Rust) | ~10MB binary vs Electron's ~150MB, native system tray and notifications |
 | CI/CD | GitHub Actions | Python 3.11/3.12/3.13 matrix, frontend type-check + build, cross-platform Tauri releases |
-| Quality | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 190 tests across unit, integration, and security suites |
+| Quality | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 191 tests across unit, integration, and security suites |
 
 ## Quick start
 
@@ -283,7 +283,7 @@ With `--debug`, interactive API docs are served at `/docs`.
 pytest tests/ -v
 
 # Run by category
-pytest tests/unit/ -v          # 136 unit tests
+pytest tests/unit/ -v          # 137 unit tests
 pytest tests/integration/ -v   # 20 integration tests
 pytest tests/security/ -v      # 34 security tests
 
@@ -297,7 +297,7 @@ npx tsc --noEmit    # type check
 npm run build       # production build
 ```
 
-The 190 tests cover:
+The 191 tests cover:
 - Parser correctness (auth log, syslog, dnsmasq DNS queries, parser routing, edge cases, immutability)
 - Event bus pub-sub (subscribe, unsubscribe, ring buffer eviction, slow consumers)
 - Event persistence (bus-to-SQLite writes, FTS indexing of persisted rows, bad-event isolation)
