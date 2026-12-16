@@ -171,3 +171,50 @@ class TestSudoFailures:
         assert event is not None
         assert event.event_type == "sudo_command"
         assert event.metadata["username"] == "admin"
+
+
+class TestSSHVariants:
+    def test_ipv6_failed_password(self, parser):
+        line = (
+            "Apr  9 14:22:01 server sshd[1234]: Failed password for root "
+            "from 2a03:b0c0:3:d0::1b4f:6001 port 54321 ssh2"
+        )
+        event = parser.parse_line(line)
+
+        assert event is not None
+        assert event.event_type == "ssh_failed"
+        assert event.source_ip == "2a03:b0c0:3:d0::1b4f:6001"
+        assert event.metadata["port"] == 54321
+
+    def test_ipv6_accepted(self, parser):
+        line = (
+            "Apr  9 14:22:01 server sshd[1234]: Accepted publickey for deploy "
+            "from fe80::1 port 40000 ssh2"
+        )
+        event = parser.parse_line(line)
+
+        assert event is not None
+        assert event.event_type == "ssh_success"
+        assert event.source_ip == "fe80::1"
+
+    def test_keyboard_interactive_failure(self, parser):
+        line = (
+            "Apr  9 14:22:01 server sshd[1234]: Failed keyboard-interactive/pam for "
+            "invalid user admin from 77.90.185.14 port 50000 ssh2"
+        )
+        event = parser.parse_line(line)
+
+        assert event is not None
+        assert event.event_type == "ssh_failed"
+        assert event.metadata["username"] == "admin"
+
+    def test_max_auth_with_error_prefix(self, parser):
+        line = (
+            "Apr  9 03:12:45 server sshd[9999]: error: maximum authentication attempts "
+            "exceeded for root from 45.33.32.156 port 51234 ssh2 [preauth]"
+        )
+        event = parser.parse_line(line)
+
+        assert event is not None
+        assert event.event_type == "ssh_brute_force"
+        assert event.source_ip == "45.33.32.156"

@@ -12,6 +12,10 @@ __all__ = ["AuthLogParser"]
 _TIMESTAMP_RE = r"(\w+\s+\d+\s+[\d:]+)"
 _HOST_RE = r"\S+"
 _SSHD_RE = rf"{_TIMESTAMP_RE}\s+{_HOST_RE}\s+sshd\[\d+\]:\s+"
+# IPv4 or IPv6 client address as sshd prints it.
+_IP_RE = r"([0-9A-Fa-f.:]+)"
+# Password-style methods; publickey failures are a client offering keys, not guessing.
+_PW_METHODS = r"(?:password|keyboard-interactive/pam)"
 
 
 class AuthLogParser(LogParser):
@@ -25,13 +29,14 @@ class AuthLogParser(LogParser):
     """
 
     _SSH_FAILED = re.compile(
-        _SSHD_RE + r"Failed password for (?:invalid user )?(\S+) from ([\d.]+) port (\d+)"
+        rf"{_SSHD_RE}Failed {_PW_METHODS} for (?:invalid user )?(\S+) from {_IP_RE} port (\d+)"
     )
     _SSH_SUCCESS = re.compile(
-        _SSHD_RE + r"Accepted (?:password|publickey) for (\S+) from ([\d.]+) port (\d+)"
+        rf"{_SSHD_RE}Accepted (?:password|keyboard-interactive/pam|publickey) "
+        rf"for (\S+) from {_IP_RE} port (\d+)"
     )
     _SSH_INVALID_USER = re.compile(
-        _SSHD_RE + r"Invalid user (\S+) from ([\d.]+) port (\d+)"
+        rf"{_SSHD_RE}Invalid user (\S+) from {_IP_RE} port (\d+)"
     )
     _SUDO_CMD = re.compile(
         rf"{_TIMESTAMP_RE}\s+{_HOST_RE}\s+sudo(?:\[\d+\])?:\s+(\S+)\s+:.*COMMAND=(.*)"
@@ -49,8 +54,8 @@ class AuthLogParser(LogParser):
         r"pam_unix\(sudo:auth\): authentication failure;(.*)"
     )
     _SSH_MAX_AUTH = re.compile(
-        _SSHD_RE
-        + r"maximum authentication attempts exceeded for (?:invalid user )?(\S+) from ([\d.]+)"
+        rf"{_SSHD_RE}(?:error: )?maximum authentication attempts exceeded for "
+        rf"(?:invalid user )?(\S+) from {_IP_RE}"
     )
 
     @staticmethod
