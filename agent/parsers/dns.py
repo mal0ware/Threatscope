@@ -30,7 +30,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from .base import LogParser, NormalizedEvent, Severity
+from .base import LogParser, NormalizedEvent, Severity, parse_syslog_timestamp
 
 __all__ = ["DNSLogParser"]
 
@@ -58,8 +58,7 @@ class DNSLogParser(LogParser):
 
     @staticmethod
     def _parse_timestamp(ts_str: str) -> datetime:
-        year = datetime.now().year
-        return datetime.strptime(f"{year} {ts_str}", "%Y %b %d %H:%M:%S")
+        return parse_syslog_timestamp(ts_str)
 
     def parse_line(self, line: str) -> NormalizedEvent | None:
         m = self._QUERY_RE.search(line)

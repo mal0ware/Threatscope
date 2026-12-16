@@ -36,7 +36,7 @@ import logging
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from agent.event_bus import EventBus  # noqa: E402
 from agent.parsers.auth import AuthLogParser  # noqa: E402
-from agent.parsers.base import LogParser, NormalizedEvent, Severity  # noqa: E402
+from agent.parsers.base import (  # noqa: E402
+    LogParser,
+    NormalizedEvent,
+    Severity,
+    parse_syslog_timestamp,
+)
 from agent.parsers.dns import DNSLogParser  # noqa: E402
 from agent.parsers.syslog import SyslogParser  # noqa: E402
 from evals.generate_corpus import (  # noqa: E402
@@ -67,8 +72,8 @@ class _RecordingPipeline(DetectionPipeline):
         self.alerts.append(alert_data)
 
 
-def _network_event(rec: dict[str, Any], year: int) -> NormalizedEvent:
-    ts = datetime.strptime(f"{year} {rec['ts']}", "%Y %b %d %H:%M:%S")
+def _network_event(rec: dict[str, Any]) -> NormalizedEvent:
+    ts = parse_syslog_timestamp(rec["ts"])  # same year handling as the parsers
     metadata: dict[str, object] = {"protocol": rec["protocol"]}
     if "bytes_out" in rec:
         metadata["bytes_out"] = rec["bytes_out"]
@@ -194,7 +199,6 @@ async def replay(corpus_dir: Path = CORPUS_DIR) -> Result:
         "dns": DNSLogParser(),
         "syslog": SyslogParser(),
     }
-    year = datetime.now().year  # the parsers stamp the current year too
 
     stream: list[tuple[NormalizedEvent, str]] = []
     with (corpus_dir / EVENTS_FILE).open(encoding="utf-8") as fh:
@@ -203,7 +207,7 @@ async def replay(corpus_dir: Path = CORPUS_DIR) -> Result:
             result.records += 1
             sid = rec["scenario"]
             if rec["src"] == "network":
-                event: NormalizedEvent | None = _network_event(rec, year)
+                event: NormalizedEvent | None = _network_event(rec)
             else:
                 event = parsers[rec["src"]].parse_line(rec["line"])
             if event is None:

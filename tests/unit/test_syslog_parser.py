@@ -49,3 +49,39 @@ class TestSyslogParser:
 
     def test_empty_line_returns_none(self, parser):
         assert parser.parse_line("") is None
+
+
+class TestYearRollover:
+    def test_december_line_read_in_january_is_last_year(self):
+        from datetime import datetime
+
+        from agent.parsers.base import parse_syslog_timestamp
+
+        now = datetime(2027, 1, 2, 9, 0, 0)
+        assert parse_syslog_timestamp("Dec 31 23:59:58", now).year == 2026
+        assert parse_syslog_timestamp("Jan  2 08:59:00", now).year == 2027
+
+    def test_small_future_skew_keeps_current_year(self):
+        from datetime import datetime
+
+        from agent.parsers.base import parse_syslog_timestamp
+
+        now = datetime(2027, 1, 2, 9, 0, 0)
+        assert parse_syslog_timestamp("Jan  2 15:00:00", now).year == 2027
+
+    def test_leap_day_after_leap_year(self):
+        from datetime import datetime
+
+        from agent.parsers.base import parse_syslog_timestamp
+
+        now = datetime(2029, 3, 1, 9, 0, 0)
+        assert parse_syslog_timestamp("Feb 29 12:00:00", now).year == 2028
+
+    def test_parser_never_returns_a_far_future_time(self):
+        from datetime import datetime, timedelta
+
+        from agent.parsers.syslog import SyslogParser
+
+        event = SyslogParser().parse_line("Dec 31 23:59:59 host cron[1]: (root) CMD (true)")
+        assert event is not None
+        assert event.timestamp <= datetime.now() + timedelta(days=1)

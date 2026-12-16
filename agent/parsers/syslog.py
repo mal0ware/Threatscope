@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from .base import LogParser, NormalizedEvent, Severity
+from .base import LogParser, NormalizedEvent, Severity, parse_syslog_timestamp
 
 __all__ = ["SyslogParser"]
 
@@ -34,8 +34,7 @@ class SyslogParser(LogParser):
 
     @staticmethod
     def _parse_timestamp(ts_str: str) -> datetime:
-        year = datetime.now().year
-        return datetime.strptime(f"{year} {ts_str}", "%Y %b %d %H:%M:%S")
+        return parse_syslog_timestamp(ts_str)
 
     @staticmethod
     def _classify_severity(message: str) -> Severity:
