@@ -229,3 +229,126 @@ class TestExfilRule:
         self._baseline(engine, "10.0.0.5")
         big = _flow(self._T0 + timedelta(hours=2), "10.0.0.6", 500_000_000)
         assert self._exfil(engine, big) == 0
+
+
+class TestExfilBaselineRobustness:
+    _T0 = datetime(2026, 4, 9, 9, 0, 0)
+
+    def _fires(self, engine: RuleEngine, ip: str, minute: int, size: int) -> bool:
+        event = _flow(self._T0 + timedelta(minutes=minute), ip, size)
+        return any(m.rule.rule_id == "EXFIL_001" for m in engine.evaluate(event))
+
+    def test_perfectly_regular_beacon_can_still_fire(self):
+        """Zero variance must not disable the rule."""
+        engine = RuleEngine()
+        for i in range(40):
+            assert not self._fires(engine, "10.0.0.9", i, 512)
+        assert not self._fires(engine, "10.0.0.9", 41, 1_024)  # 2x: noise
+        assert self._fires(engine, "10.0.0.9", 42, 50_000_000)
+
+    def test_flagged_flows_do_not_poison_the_baseline(self):
+        engine = RuleEngine()
+        for i in range(40):
+            self._fires(engine, "10.0.0.5", i, 40_000 + (i % 5) * 2_000)
+        fired = [self._fires(engine, "10.0.0.5", 60 + i, 10_000_000) for i in range(50)]
+        assert all(fired)
+
+    def test_gradual_ramp_up_is_caught_and_stays_caught(self):
+        engine = RuleEngine()
+        for i in range(40):
+            self._fires(engine, "10.0.0.5", i, 40_000 + (i % 5) * 2_000)
+        size, fired = 40_000.0, []
+        for i in range(40):
+            size *= 1.25
+            fired.append(self._fires(engine, "10.0.0.5", 60 + i, int(size)))
+        assert any(fired)
+        first = fired.index(True)
+        assert all(fired[first:])
+
+    def test_one_huge_flow_does_not_hide_the_next(self):
+        engine = RuleEngine()
+        for i in range(40):
+            self._fires(engine, "10.0.0.5", i, 40_000 + (i % 5) * 2_000)
+        assert self._fires(engine, "10.0.0.5", 50, 2_000_000_000)
+        assert self._fires(engine, "10.0.0.5", 51, 5_000_000)
+
+
+class TestWindowClockRobustness:
+    _T0 = datetime(2026, 4, 9, 6, 0, 0)
+
+    def _brute(self, engine: RuleEngine, ts: datetime) -> int:
+        return sum(1 for m in engine.evaluate(_ssh_failed_at(ts, "45.1.1.1"))
+                   if m.rule.rule_id == "BRUTE_001")
+
+    def test_out_of_order_burst_fires_once(self):
+        engine = RuleEngine()
+        offsets = [40, 5, 55, 20, 0, 35, 10, 50, 25, 15]
+        fired = sum(self._brute(engine, self._T0 + timedelta(seconds=s)) for s in offsets)
+        assert fired == 1
+
+    def test_skewed_future_event_does_not_wipe_history(self):
+        engine = RuleEngine()
+        fired = 0
+        for i in range(9):
+            fired += self._brute(engine, self._T0 + timedelta(seconds=10 * i))
+        fired += self._brute(engine, self._T0 + timedelta(days=330))  # bad clock / year
+        fired += self._brute(engine, self._T0 + timedelta(seconds=95))
+        assert fired == 1
+
+    def test_naive_times_ignore_local_dst(self):
+        from ml.rules.engine import event_seconds
+
+        before = event_seconds(datetime(2026, 11, 1, 0, 30))
+        after = event_seconds(datetime(2026, 11, 1, 1, 30))
+        assert after - before == 3600
+
+
+class _FakeClock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+class TestIdleEviction:
+    def test_idle_windows_are_dropped(self):
+        clock = _FakeClock()
+        engine = RuleEngine(clock=clock)
+        t0 = datetime(2026, 4, 9, 6, 0, 0)
+        for i in range(100):
+            engine.evaluate(_ssh_failed_at(t0, f"10.1.0.{i}"))
+        assert engine.tracked_windows == 100
+        clock.now += 2 * 3600
+        engine.evaluate(_ssh_failed_at(t0 + timedelta(hours=2), "10.2.0.1"))
+        assert engine.tracked_windows == 1
+
+    def test_recent_windows_survive_a_sweep(self):
+        clock = _FakeClock()
+        engine = RuleEngine(clock=clock)
+        t0 = datetime(2026, 4, 9, 6, 0, 0)
+        engine.evaluate(_ssh_failed_at(t0, "10.1.0.1"))
+        clock.now += 120
+        engine.evaluate(_ssh_failed_at(t0 + timedelta(minutes=2), "10.1.0.2"))
+        assert engine.tracked_windows == 2
+
+    def test_idle_baselines_are_dropped(self):
+        clock = _FakeClock()
+        engine = RuleEngine(clock=clock)
+        t0 = datetime(2026, 4, 9, 6, 0, 0)
+        for i in range(50):
+            engine.evaluate(_flow(t0, f"10.3.0.{i}", 1000))
+        assert engine.tracked_baselines == 50
+        clock.now += 2 * 86400
+        engine.evaluate(_flow(t0 + timedelta(days=2), "10.3.1.1", 1000))
+        assert engine.tracked_baselines == 1
+
+
+class TestPrivEscOrdering:
+    def test_failure_logged_after_the_success_does_not_count(self):
+        engine = RuleEngine()
+        t0 = datetime(2026, 4, 9, 12, 0, 0)
+        engine.evaluate(_sudo(t0 + timedelta(seconds=30), "dave", False))  # arrives first
+        fired = [m for m in engine.evaluate(_sudo(t0, "dave", True))
+                 if m.rule.rule_id == "PRIV_001"]
+        assert fired == []

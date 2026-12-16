@@ -7,12 +7,16 @@ events from the event bus.
 
 from __future__ import annotations
 
+import calendar
 import json
 import logging
 import math
+import statistics
 import time
 from collections import defaultdict, deque
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 
 from agent.parsers.base import NormalizedEvent
 from ml.rules.detection import DETECTION_RULES, DetectionRule
@@ -32,6 +36,26 @@ class RuleMatch:
     group_key: str
 
 
+def event_seconds(ts: datetime) -> float:
+    """Seconds on a single consistent axis for comparing event times.
+
+    Parsers emit naive datetimes in the log's wall-clock time. Converting
+    those with ``.timestamp()`` would apply this machine's timezone and DST
+    rules, so a DST change could shift or reorder events. Naive times are
+    read as UTC instead (pure wall-clock arithmetic); aware times use their
+    real offset.
+    """
+    if ts.tzinfo is None:
+        return calendar.timegm(ts.timetuple()) + ts.microsecond / 1e6
+    return ts.timestamp()
+
+
+# How many recent arrivals a window uses to decide what "now" is when
+# pruning. Taking the median means one event with a skewed or mis-yeared
+# timestamp cannot drag the window's clock forward and wipe its history.
+_CLOCK_SAMPLES = 5
+
+
 class _EventWindow:
     """Sliding time window of events grouped by a key.
 
@@ -39,60 +63,87 @@ class _EventWindow:
     time the engine happened to see the event. Replaying a backlog, or a
     tailer catching up after a restart, would otherwise squash hours of
     log lines into one window.
+
+    Events may arrive out of order or with a skewed clock. A query counts
+    the events in one rule-length span that contains the current event and
+    ends at the newest stored event no more than one window ahead of it, so
+    a burst still adds up when its lines arrive shuffled, while an event
+    stamped far in the future is ignored. Pruning only drops events older
+    than the window behind the median of the latest arrivals, so a single
+    bad timestamp cannot wipe the history either.
     """
 
-    __slots__ = ("_events",)
+    __slots__ = ("_events", "_recent", "last_seen")
 
     def __init__(self) -> None:
         self._events: list[tuple[float, NormalizedEvent]] = []
+        self._recent: deque[float] = deque(maxlen=_CLOCK_SAMPLES)
+        self.last_seen = 0.0
 
-    def add(self, event: NormalizedEvent) -> None:
-        self._events.append((event.timestamp.timestamp(), event))
+    def add(self, event: NormalizedEvent, seen_at: float) -> float:
+        """Store an event; returns its event-time in seconds."""
+        t = event_seconds(event.timestamp)
+        self._events.append((t, event))
+        self._recent.append(t)
+        self.last_seen = seen_at
+        return t
 
     def get_in_window(self, window_seconds: int, now: float) -> list[NormalizedEvent]:
-        """Events with timestamps in ``[now - window_seconds, now]``."""
-        cutoff = now - window_seconds
-        # Prune expired events
-        self._events = [(t, e) for t, e in self._events if t >= cutoff]
-        return [e for t, e in self._events if t <= now]
+        """Events in the rule window around ``now`` (see the class docstring)."""
+        reference = min(statistics.median(self._recent), now) if self._recent else now
+        prune_before = reference - window_seconds
+        self._events = [(t, e) for t, e in self._events if t >= prune_before]
+        end = max((t for t, _ in self._events if t <= now + window_seconds), default=now)
+        start = end - window_seconds
+        return [e for t, e in self._events if start <= t <= end]
 
 
 # EXFIL_001 compares each outbound flow with the sending host's own history.
-# The minimum matches NetworkAnomalyDetector's baseline floor; the history is
-# capped so memory stays bounded on busy hosts.
-_EXFIL_MIN_BASELINE = 30
+# Flow sizes span orders of magnitude and are heavily right-skewed, so the
+# comparison is done on log(bytes) with a median/MAD estimate of the spread,
+# which a few huge flows cannot drag around. Flows that fire are kept out of
+# the history so a ramp-up or chunked exfiltration cannot teach the baseline
+# that large uploads are normal.
+_EXFIL_MIN_BASELINE = 30  # same floor as NetworkAnomalyDetector
 _EXFIL_MAX_BASELINE = 1000
+_MAD_TO_STD = 1.4826  # MAD of a normal distribution times this is its std
+# Spread floor, in log units: with no variation at all (a beacon that always
+# sends the same size), threshold x floor = ln(10), so a flow has to be ten
+# times the host's typical size before it counts as a bulk transfer.
+_EXFIL_MIN_FOLD = 10.0
 
 
 class _FlowBaseline:
-    """Rolling mean/std of one host's per-flow outbound bytes."""
+    """Robust rolling baseline of one host's per-flow outbound bytes."""
 
-    __slots__ = ("_values", "_sum", "_sumsq")
+    __slots__ = ("_values", "last_seen")
 
     def __init__(self) -> None:
-        self._values: deque[float] = deque()
-        self._sum = 0.0
-        self._sumsq = 0.0
+        self._values: deque[float] = deque(maxlen=_EXFIL_MAX_BASELINE)
+        self.last_seen = 0.0
 
-    def zscore(self, value: float) -> float | None:
-        """Z-score of ``value`` against the history, or None if too little history."""
-        n = len(self._values)
-        if n < _EXFIL_MIN_BASELINE:
+    def __len__(self) -> int:
+        return len(self._values)
+
+    def score(self, value: float, threshold: float) -> float | None:
+        """Robust z-score of ``value`` on a log scale, or None without enough history."""
+        if len(self._values) < _EXFIL_MIN_BASELINE:
             return None
-        mean = self._sum / n
-        std = math.sqrt(max(self._sumsq / n - mean * mean, 0.0))
-        if std == 0.0:
-            return None
-        return (value - mean) / std
+        median = statistics.median(self._values)
+        mad = statistics.median(abs(v - median) for v in self._values)
+        scale = max(_MAD_TO_STD * mad, math.log(_EXFIL_MIN_FOLD) / threshold)
+        return (math.log1p(value) - median) / scale
 
     def add(self, value: float) -> None:
-        self._values.append(value)
-        self._sum += value
-        self._sumsq += value * value
-        if len(self._values) > _EXFIL_MAX_BASELINE:
-            old = self._values.popleft()
-            self._sum -= old
-            self._sumsq -= old * old
+        self._values.append(math.log1p(value))
+
+
+# Idle state is dropped after this long without a matching event (measured on
+# the engine's clock, not log time). Windows only matter for minutes; a host's
+# flow baseline is worth keeping for a day.
+_WINDOW_IDLE_SECONDS = 3600.0
+_BASELINE_IDLE_SECONDS = 86400.0
+_SWEEP_INTERVAL_SECONDS = 60.0
 
 
 class RuleEngine:
@@ -104,21 +155,33 @@ class RuleEngine:
     is generated.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         # rule_id -> group_key -> EventWindow
-        self._windows: dict[str, dict[str, _EventWindow]] = defaultdict(
-            lambda: defaultdict(_EventWindow)
-        )
+        self._windows: dict[str, dict[str, _EventWindow]] = defaultdict(dict)
         self._matches: list[RuleMatch] = []
-        self._flow_baselines: dict[str, _FlowBaseline] = defaultdict(_FlowBaseline)
+        self._flow_baselines: dict[str, _FlowBaseline] = {}
+        self._clock = clock
+        self._last_sweep = clock()
 
     @property
     def recent_matches(self) -> list[RuleMatch]:
         return list(self._matches[-100:])
 
+    @property
+    def tracked_windows(self) -> int:
+        """Number of live (rule, key) windows."""
+        return sum(len(by_key) for by_key in self._windows.values())
+
+    @property
+    def tracked_baselines(self) -> int:
+        """Number of hosts with an EXFIL_001 baseline."""
+        return len(self._flow_baselines)
+
     def evaluate(self, event: NormalizedEvent) -> list[RuleMatch]:
         """Evaluate all rules against a new event. Returns any new matches."""
         new_matches: list[RuleMatch] = []
+        seen_at = self._clock()
+        self._maybe_sweep(seen_at)
 
         for rule in DETECTION_RULES:
             if not self._event_matches_rule(event, rule):
@@ -126,18 +189,19 @@ class RuleEngine:
 
             group_key = self._get_group_key(event, rule)
             if rule.rule_id == "EXFIL_001":
-                exfil = self._evaluate_exfil(rule, event, group_key)
+                exfil = self._evaluate_exfil(rule, event, group_key, seen_at)
                 if exfil is not None:
                     new_matches.append(exfil)
                     self._matches.append(exfil)
                 continue
 
-            window = self._windows[rule.rule_id][group_key]
-            window.add(event)
+            by_key = self._windows[rule.rule_id]
+            window = by_key.get(group_key)
+            if window is None:
+                window = by_key[group_key] = _EventWindow()
+            now = window.add(event, seen_at)
 
-            events_in_window = window.get_in_window(
-                rule.window_seconds, event.timestamp.timestamp()
-            )
+            events_in_window = window.get_in_window(rule.window_seconds, now)
             if self._is_triggered(rule, event, events_in_window):
                 match = RuleMatch(
                     rule=rule,
@@ -148,7 +212,7 @@ class RuleEngine:
                 new_matches.append(match)
                 self._matches.append(match)
                 # Reset window to avoid re-firing on same events
-                self._windows[rule.rule_id][group_key] = _EventWindow()
+                del by_key[group_key]
                 logger.warning(
                     "Rule %s triggered: %s (key=%s, events=%d)",
                     rule.rule_id,
@@ -159,19 +223,39 @@ class RuleEngine:
 
         return new_matches
 
-    def _evaluate_exfil(
-        self, rule: DetectionRule, event: NormalizedEvent, group_key: str
-    ) -> RuleMatch | None:
-        """Fire when a flow's outbound bytes sit `threshold` std devs above the host's baseline.
+    def _maybe_sweep(self, now: float) -> None:
+        """Drop windows and baselines that have been idle for too long."""
+        if now - self._last_sweep < _SWEEP_INTERVAL_SECONDS:
+            return
+        self._last_sweep = now
+        for rule_id in list(self._windows):
+            by_key = self._windows[rule_id]
+            for key in [k for k, w in by_key.items()
+                        if now - w.last_seen > _WINDOW_IDLE_SECONDS]:
+                del by_key[key]
+            if not by_key:
+                del self._windows[rule_id]
+        for key in [k for k, b in self._flow_baselines.items()
+                    if now - b.last_seen > _BASELINE_IDLE_SECONDS]:
+            del self._flow_baselines[key]
 
-        The unit is one flow record: each is compared with the same host's
-        earlier flows, then added to that history.
+    def _evaluate_exfil(
+        self, rule: DetectionRule, event: NormalizedEvent, group_key: str, seen_at: float
+    ) -> RuleMatch | None:
+        """Fire when a flow's outbound bytes sit `threshold` spreads above the host's baseline.
+
+        The unit is one flow record, compared with the same host's earlier
+        flows. Flows that do not fire join that history; flows that fire
+        do not.
         """
         value = float(event.metadata["bytes_out"])  # type: ignore[arg-type]
-        baseline = self._flow_baselines[group_key]
-        z = baseline.zscore(value)
-        baseline.add(value)
+        baseline = self._flow_baselines.get(group_key)
+        if baseline is None:
+            baseline = self._flow_baselines[group_key] = _FlowBaseline()
+        baseline.last_seen = seen_at
+        z = baseline.score(value, rule.threshold)
         if z is None or z <= rule.threshold:
+            baseline.add(value)
             return None
         logger.warning(
             "Rule %s triggered: %s (key=%s, bytes_out=%d, z=%.1f)",
@@ -211,7 +295,12 @@ class RuleEngine:
             # same user inside the window. A success on its own is routine.
             if event.event_type != "sudo_command":
                 return False
-            failures = sum(1 for e in events if e.event_type == "sudo_failed")
+            succeeded_at = event_seconds(event.timestamp)
+            failures = sum(
+                1 for e in events
+                if e.event_type == "sudo_failed"
+                and event_seconds(e.timestamp) <= succeeded_at
+            )
             return failures >= rule.threshold
         if rule.rule_id == "SCAN_001":
             # The rule counts distinct destination ports, not connections:
