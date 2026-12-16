@@ -246,31 +246,79 @@ class TestExfilBaselineRobustness:
         assert not self._fires(engine, "10.0.0.9", 41, 1_024)  # 2x: noise
         assert self._fires(engine, "10.0.0.9", 42, 50_000_000)
 
+    # Alerts are deduplicated per host per 10-minute window, so the flows
+    # below are spaced 11 minutes apart to look at every flow's verdict.
+
+    def _learn(self, engine: RuleEngine, ip: str = "10.0.0.5") -> None:
+        for i in range(40):
+            self._fires(engine, ip, i, 40_000 + (i % 5) * 2_000)
+
     def test_flagged_flows_do_not_poison_the_baseline(self):
         engine = RuleEngine()
-        for i in range(40):
-            self._fires(engine, "10.0.0.5", i, 40_000 + (i % 5) * 2_000)
-        fired = [self._fires(engine, "10.0.0.5", 60 + i, 10_000_000) for i in range(50)]
+        self._learn(engine)
+        fired = [self._fires(engine, "10.0.0.5", 60 + 11 * i, 10_000_000) for i in range(25)]
         assert all(fired)
 
     def test_gradual_ramp_up_is_caught_and_stays_caught(self):
         engine = RuleEngine()
-        for i in range(40):
-            self._fires(engine, "10.0.0.5", i, 40_000 + (i % 5) * 2_000)
+        self._learn(engine)
         size, fired = 40_000.0, []
-        for i in range(40):
+        for i in range(25):
             size *= 1.25
-            fired.append(self._fires(engine, "10.0.0.5", 60 + i, int(size)))
+            fired.append(self._fires(engine, "10.0.0.5", 60 + 11 * i, int(size)))
         assert any(fired)
         first = fired.index(True)
         assert all(fired[first:])
 
     def test_one_huge_flow_does_not_hide_the_next(self):
         engine = RuleEngine()
-        for i in range(40):
-            self._fires(engine, "10.0.0.5", i, 40_000 + (i % 5) * 2_000)
+        self._learn(engine)
         assert self._fires(engine, "10.0.0.5", 50, 2_000_000_000)
-        assert self._fires(engine, "10.0.0.5", 51, 5_000_000)
+        assert self._fires(engine, "10.0.0.5", 61, 5_000_000)
+
+    def test_one_long_upload_raises_one_alert_per_window(self):
+        engine = RuleEngine()
+        self._learn(engine)
+        start = self._T0 + timedelta(minutes=60)
+        alerts = 0
+        for i in range(20):  # 20 big flows inside five minutes
+            event = _flow(start + timedelta(seconds=15 * i), "10.0.0.5", 50_000_000)
+            alerts += sum(1 for m in engine.evaluate(event) if m.rule.rule_id == "EXFIL_001")
+        assert alerts == 1
+        later = _flow(start + timedelta(minutes=11), "10.0.0.5", 50_000_000)
+        assert any(m.rule.rule_id == "EXFIL_001" for m in engine.evaluate(later))
+
+    def test_dedupe_is_per_host(self):
+        engine = RuleEngine()
+        self._learn(engine, "10.0.0.5")
+        self._learn(engine, "10.0.0.6")
+        assert self._fires(engine, "10.0.0.5", 60, 50_000_000)
+        assert self._fires(engine, "10.0.0.6", 60, 50_000_000)
+
+    def test_permanent_shift_is_relearned(self):
+        """A host whose normal traffic moves to 100x stops alerting after a sustained run."""
+        engine = RuleEngine()
+        self._learn(engine)
+        fired = [
+            self._fires(engine, "10.0.0.5", 60 + 2 * i, 4_000_000 + (i % 7) * 100_000)
+            for i in range(200)
+        ]
+        assert fired[0]
+        assert sum(fired) <= 7  # one per 10-minute window until the run re-baselines
+        assert not any(fired[40:])
+        # The new baseline still catches a jump from the new level.
+        assert self._fires(engine, "10.0.0.5", 60 + 2 * 200 + 30, 4_000_000_000)
+
+    def test_interleaved_normal_flows_prevent_relearning(self):
+        """Ordinary flows between big ones break the run, so the alerting continues."""
+        engine = RuleEngine()
+        self._learn(engine)
+        fired = []
+        for i in range(60):
+            minute = 60 + 11 * i
+            fired.append(self._fires(engine, "10.0.0.5", minute, 50_000_000))
+            self._fires(engine, "10.0.0.5", minute + 1, 41_000)
+        assert all(fired)
 
 
 class TestWindowClockRobustness:

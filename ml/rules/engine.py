@@ -113,14 +113,26 @@ _MAD_TO_STD = 1.4826  # MAD of a normal distribution times this is its std
 _EXFIL_MIN_FOLD = 10.0
 
 
+# A run of this many consecutive flagged flows from one host means its normal
+# traffic has changed (a new backup job, a bigger sync client), not that it is
+# still exfiltrating: the run replaces the host's history. Alerts have already
+# been raised for the start of the run by then. Same count as the minimum
+# baseline, so the new history is exactly big enough to score against.
+_EXFIL_REBASELINE_STREAK = _EXFIL_MIN_BASELINE
+
+
 class _FlowBaseline:
     """Robust rolling baseline of one host's per-flow outbound bytes."""
 
-    __slots__ = ("_values", "last_seen")
+    __slots__ = ("_values", "_streak", "last_seen", "quiet_until")
 
     def __init__(self) -> None:
         self._values: deque[float] = deque(maxlen=_EXFIL_MAX_BASELINE)
+        self._streak: list[float] = []
         self.last_seen = 0.0
+        # Event time (seconds) before which further alerts for this host are
+        # suppressed, so one long upload raises one alert per rule window.
+        self.quiet_until = -math.inf
 
     def __len__(self) -> int:
         return len(self._values)
@@ -135,7 +147,19 @@ class _FlowBaseline:
         return (math.log1p(value) - median) / scale
 
     def add(self, value: float) -> None:
+        """Admit an unflagged flow; it also ends any run of flagged flows."""
         self._values.append(math.log1p(value))
+        self._streak.clear()
+
+    def flagged(self, value: float) -> bool:
+        """Record a flagged flow. Returns True if the run just re-baselined the host."""
+        self._streak.append(math.log1p(value))
+        if len(self._streak) < _EXFIL_REBASELINE_STREAK:
+            return False
+        self._values.clear()
+        self._values.extend(self._streak)
+        self._streak.clear()
+        return True
 
 
 # Idle state is dropped after this long without a matching event (measured on
@@ -246,7 +270,10 @@ class RuleEngine:
 
         The unit is one flow record, compared with the same host's earlier
         flows. Flows that do not fire join that history; flows that fire
-        do not.
+        do not, until a run of them is long enough to count as the host's
+        new normal (see _EXFIL_REBASELINE_STREAK). After an alert, the host
+        is quiet for the rule window, so a long upload made of many flows
+        raises one alert per window rather than one per flow.
         """
         value = float(event.metadata["bytes_out"])  # type: ignore[arg-type]
         baseline = self._flow_baselines.get(group_key)
@@ -257,6 +284,12 @@ class RuleEngine:
         if z is None or z <= rule.threshold:
             baseline.add(value)
             return None
+        if baseline.flagged(value):
+            logger.info("Rule %s: re-baselined %s after a sustained shift", rule.rule_id, group_key)
+        t = event_seconds(event.timestamp)
+        if t < baseline.quiet_until:
+            return None
+        baseline.quiet_until = t + rule.window_seconds
         logger.warning(
             "Rule %s triggered: %s (key=%s, bytes_out=%d, z=%.1f)",
             rule.rule_id, rule.name, group_key, int(value), z,

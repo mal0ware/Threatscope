@@ -85,3 +85,30 @@ class TestYearRollover:
         event = SyslogParser().parse_line("Dec 31 23:59:59 host cron[1]: (root) CMD (true)")
         assert event is not None
         assert event.timestamp <= datetime.now() + timedelta(days=1)
+
+
+class TestNewYearBoundary:
+    def test_january_line_read_just_before_midnight_is_next_year(self):
+        from datetime import datetime
+
+        from agent.parsers.base import parse_syslog_timestamp
+
+        now = datetime(2026, 12, 31, 23, 59, 59)
+        assert parse_syslog_timestamp("Jan  1 00:00:05", now) == datetime(2027, 1, 1, 0, 0, 5)
+
+    def test_december_line_read_just_after_midnight_is_last_year(self):
+        from datetime import datetime
+
+        from agent.parsers.base import parse_syslog_timestamp
+
+        now = datetime(2027, 1, 1, 0, 0, 3)
+        assert parse_syslog_timestamp("Dec 31 23:59:58", now) == datetime(2026, 12, 31, 23, 59, 58)
+
+    def test_mid_year_old_line_stays_in_the_past(self):
+        from datetime import datetime
+
+        from agent.parsers.base import parse_syslog_timestamp
+
+        now = datetime(2026, 6, 10, 12, 0, 0)
+        assert parse_syslog_timestamp("Dec  5 08:00:00", now).year == 2025
+        assert parse_syslog_timestamp("Jun 10 11:00:00", now).year == 2026

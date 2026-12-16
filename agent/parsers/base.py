@@ -9,24 +9,25 @@ from enum import Enum
 
 __all__ = ["LogParser", "NormalizedEvent", "Severity", "parse_syslog_timestamp"]
 
-# How far ahead of "now" a yearless timestamp may sit before we decide it
-# belongs to last year. A day covers clock skew between hosts without
-# mistaking a December line read in early January for next December.
+# How far ahead of "now" a line may be stamped and still count as current.
+# A day covers clock skew between the logging host and this one.
 _YEAR_ROLLOVER_GRACE = timedelta(days=1)
 
 
 def parse_syslog_timestamp(ts_str: str, now: datetime | None = None) -> datetime:
     """Parse a yearless syslog timestamp such as ``Dec 31 23:59:58``.
 
-    Syslog lines carry no year, so the current year is assumed unless that
-    puts the line more than a day in the future, in which case it is from
-    last year (a December line read in January). Returns a naive datetime
-    in the log's own local wall-clock time, like the line itself.
+    Syslog lines carry no year. Next year, this year and last year are
+    tried, and the latest one that is no more than a day ahead of ``now``
+    wins: that is the reading closest to ``now`` without putting the line
+    implausibly in the future. So ``Jan  1 00:00:05`` read at 23:59:59 on
+    Dec 31 belongs to the coming year, and ``Dec 31 23:59:58`` read on
+    Jan 1 belongs to the year that just ended. Returns a naive datetime in
+    the log's own local wall-clock time, like the line itself.
     """
     now = now or datetime.now()
-    candidate: datetime | None = None
     error: ValueError | None = None
-    for year in (now.year, now.year - 1):
+    for year in (now.year + 1, now.year, now.year - 1):
         try:
             ts = datetime.strptime(f"{year} {ts_str}", "%Y %b %d %H:%M:%S")
         except ValueError as exc:  # e.g. Feb 29 outside a leap year
@@ -34,11 +35,9 @@ def parse_syslog_timestamp(ts_str: str, now: datetime | None = None) -> datetime
             continue
         if ts <= now + _YEAR_ROLLOVER_GRACE:
             return ts
-        candidate = candidate or ts
-    if candidate is not None:
-        return candidate
-    assert error is not None
-    raise error
+    if error is not None:
+        raise error
+    raise ValueError(f"no plausible year for {ts_str!r}")  # unreachable for valid input
 
 
 class Severity(Enum):

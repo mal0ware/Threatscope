@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Status:** v0.1.0. A working single-node mini-SIEM (ingestion, detection, dashboard, optional JWT auth, per-IP rate limiting) with 183 passing tests. It is built for local use and is not yet hardened for multi-node or internet-facing deployment.
+**Status:** v0.1.0. A working single-node mini-SIEM (ingestion, detection, dashboard, optional JWT auth, per-IP rate limiting) with 190 passing tests. It is built for local use and is not yet hardened for multi-node or internet-facing deployment.
 
 ThreatScope is a real-time threat intelligence platform. It ingests system logs, runs ML-based anomaly detection and deterministic rules over them, and pushes security events to a live dashboard over WebSocket.
 
@@ -103,9 +103,9 @@ A watchdog-based collector tails the log files in real time and detects log rota
 | `BRUTE_001` | 10 or more SSH password failures from the same IP within 5 minutes | High |
 | `PRIV_001` | A sudo success that follows a sudo failure by the same user within 2 minutes | Critical |
 | `SCAN_001` | 50 or more distinct destination ports from the same IP within 1 minute | Medium |
-| `EXFIL_001` | A flow whose outbound bytes are more than 3 robust standard deviations (median and MAD of log bytes) above the sending host's own history, and at least 10 times that host's median flow. Needs 30 earlier flows from the host; flows that fire are not added to its history | High |
+| `EXFIL_001` | A flow whose outbound bytes are more than 3 robust standard deviations (median and MAD of log bytes) above the sending host's own history, and at least 10 times that host's median flow. Needs 30 earlier flows from the host; flows that fire are not added to its history. At most one alert per host per 10 minutes, and 30 flagged flows in a row become the host's new baseline | High |
 
-Rules use sliding windows grouped per key (source IP or username), and a rule's window resets after it fires. Windows are measured on the log timestamps, so replaying a backlog gives the same alerts as reading the lines live. They also tolerate lines that arrive out of order, and one line with a badly skewed clock cannot clear a window's history. Syslog timestamps carry no year: a line is given the current year unless that puts it more than a day in the future, in which case it is from last year. Windows idle for an hour and host baselines idle for a day are dropped.
+Rules use sliding windows grouped per key (source IP or username), and a rule's window resets after it fires. Windows are measured on the log timestamps, so replaying a backlog gives the same alerts as reading the lines live. They also tolerate lines that arrive out of order, and one line with a badly skewed clock cannot clear a window's history. Syslog timestamps carry no year: next year, this year and last year are tried, and the latest one no more than a day ahead of now wins, so lines on either side of New Year land in the right year. Windows idle for an hour and host baselines idle for a day are dropped.
 
 ## Evaluation
 
@@ -129,13 +129,15 @@ Results on 2026-12-16:
 | `BRUTE_001` | 13 | 13 | 0 | 100.0% | 62.5% (5/8) | 0.00 |
 | `PRIV_001` | 9 | 1 | 8 | 11.1% | 50.0% (1/2) | 0.47 |
 | `SCAN_001` | 22 | 22 | 0 | 100.0% | 50.0% (2/4) | 0.00 |
-| `EXFIL_001` | 187 | 168 | 19 | 89.8% | 75.0% (3/4) | 1.11 |
+| `EXFIL_001` | 28 | 11 | 17 | 39.3% | 75.0% (3/4) | 1.00 |
 | `DNS_TUNNELING` | 132 | 100 | 32 | 75.8% | 66.7% (2/3) | 1.76 |
 | `DNS_DGA` | 26 | 2 | 24 | 7.7% | 50.0% (1/2) | 1.41 |
 | `LOGIN_ANOMALY` | 0 | 0 | 0 | n/a | 0.0% (0/2) | 0.00 |
-| **OVERALL** | **389** | **306** | **83** | **78.7%** | **56.0% (14/25)** | **4.74** |
+| **OVERALL** | **230** | **149** | **81** | **64.8%** | **56.0% (14/25)** | **4.63** |
 
 Before the fixes that came with this corpus, the same corpus gave 4,287 alerts at 9.1% precision and 195.1 false alerts per 1,000 benign events. The rule engine windowed events by arrival time instead of log time, SCAN_001 counted connections instead of distinct ports, PRIV_001 fired on every sudo, EXFIL_001 had no baseline, and the auth parser dropped IPv6 clients and keyboard-interactive failures. PRIV_001 no longer flags a sudo command that succeeds on the first try.
+
+EXFIL_001's precision looks low because it is counted per alert. Each host now raises at most one exfiltration alert per 10 minutes. That cut its true-positive alerts from 168 to 11, while the false alerts barely moved (19 to 17).
 
 Recall fell from 15 to 14 of 25 attack scenarios, because four of the earlier hits came from those bugs: arrival-time windows caught the slow brute force and the slow scan, counting every probe caught the horizontal sweep, and firing on every sudo caught the "NOT in sudoers" attempts. Fixing the parser added the IPv6 and keyboard-interactive brute force, and the new baseline added the bulk upload.
 
@@ -145,7 +147,7 @@ Known misses, which the runner prints as `GAP`:
 - Brute force that is slow (one guess a minute), spread over many IPs, or collapsed by rsyslog into "message repeated N times" lines.
 - `PRIV_001` misses "user NOT in sudoers" attempts, because no success follows them. It fires when an admin mistypes a sudo password once, which matches the rule as written.
 - `SCAN_001` misses slow scans and horizontal sweeps of one port across many hosts.
-- `EXFIL_001` misses a bulk upload from a host with no flow history yet, and fires on the heavy tail of ordinary browsing. Chunks of a split upload that stay under the threshold still join the host's history, so a long chunked upload is flagged less and less as it goes on.
+- `EXFIL_001` has a cold start: a host's first 30 flows go into its history without being scored, so a bulk upload from a host with no flow history yet is missed. It also fires on the heavy tail of ordinary browsing. After 30 flagged flows in a row it treats the new size as normal for that host, so a sustained exfiltration is alerted on for its first few windows and then accepted. Chunks of a split upload that stay under the threshold still join the host's history, so a long chunked upload is flagged less and less as it goes on.
 - The DNS heuristics miss tunnels that split data into short labels and letters-only DGA names. They flag UUID-style SaaS hostnames as DGA and MD5 hash lookups as tunnels.
 - Nothing looks for persistence, such as a malicious cron job or a new UID-0 account.
 
@@ -161,7 +163,7 @@ Known misses, which the runner prints as `GAP`:
 | Visualization | Recharts, D3.js (force layout) | Recharts for time-series and bar charts, D3 for the interactive network topology graph |
 | Desktop | Tauri 2.x (Rust) | ~10MB binary vs Electron's ~150MB, native system tray and notifications |
 | CI/CD | GitHub Actions | Python 3.11/3.12/3.13 matrix, frontend type-check + build, cross-platform Tauri releases |
-| Quality | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 183 tests across unit, integration, and security suites |
+| Quality | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 190 tests across unit, integration, and security suites |
 
 ## Quick start
 
@@ -281,7 +283,7 @@ With `--debug`, interactive API docs are served at `/docs`.
 pytest tests/ -v
 
 # Run by category
-pytest tests/unit/ -v          # 129 unit tests
+pytest tests/unit/ -v          # 136 unit tests
 pytest tests/integration/ -v   # 20 integration tests
 pytest tests/security/ -v      # 34 security tests
 
@@ -295,13 +297,13 @@ npx tsc --noEmit    # type check
 npm run build       # production build
 ```
 
-The 183 tests cover:
+The 190 tests cover:
 - Parser correctness (auth log, syslog, dnsmasq DNS queries, parser routing, edge cases, immutability)
 - Event bus pub-sub (subscribe, unsubscribe, ring buffer eviction, slow consumers)
 - Event persistence (bus-to-SQLite writes, FTS indexing of persisted rows, bad-event isolation)
 - ML models (Isolation Forest training/scoring, DNS feature extraction, Z-score flagging)
-- Rule engine (threshold triggers, per-key grouping, window resets, log-time windows, out-of-order and skewed events, idle-state eviction, distinct-port scans, sudo failure-then-success, robust per-host exfiltration baselines, alert generation)
-- Timestamps (year rollover for yearless syslog lines, leap days)
+- Rule engine (threshold triggers, per-key grouping, window resets, log-time windows, out-of-order and skewed events, idle-state eviction, distinct-port scans, sudo failure-then-success, robust per-host exfiltration baselines, alert dedupe and re-baselining, alert generation)
+- Timestamps (yearless syslog lines on both sides of New Year, leap days)
 - Eval corpus (committed corpus matches the seeded generator, labels are complete, the scorecard runner replays it)
 - Threat narrator (template rendering, fallback behavior)
 - API integration (search, filtering, full-text search, malformed-query 400s, pagination, error handling, stats)
