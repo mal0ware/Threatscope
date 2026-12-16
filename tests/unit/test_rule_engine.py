@@ -103,3 +103,29 @@ class TestEventTimeWindows:
         for i in range(10):
             matches.extend(engine.evaluate(_ssh_failed_at(start + timedelta(seconds=20 * i))))
         assert len(matches) == 1
+
+
+class TestPortScanRule:
+    def test_many_connections_to_one_port_is_not_a_scan(self):
+        engine = RuleEngine()
+        matches = []
+        for _ in range(200):
+            matches.extend(engine.evaluate(_network_event("10.0.0.50", dest_port=443)))
+        assert [m for m in matches if m.rule.rule_id == "SCAN_001"] == []
+
+    def test_fifty_distinct_ports_fire(self):
+        engine = RuleEngine()
+        matches = []
+        for port in range(1, 51):
+            matches.extend(engine.evaluate(_network_event("45.33.32.156", dest_port=port)))
+        scans = [m for m in matches if m.rule.rule_id == "SCAN_001"]
+        assert len(scans) == 1
+        assert scans[0].group_key == "45.33.32.156"
+
+    def test_repeated_ports_do_not_count_twice(self):
+        engine = RuleEngine()
+        matches = []
+        for _ in range(3):
+            for port in range(1, 40):
+                matches.extend(engine.evaluate(_network_event("10.0.0.5", dest_port=port)))
+        assert [m for m in matches if m.rule.rule_id == "SCAN_001"] == []

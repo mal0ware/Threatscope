@@ -91,7 +91,7 @@ class RuleEngine:
             events_in_window = window.get_in_window(
                 rule.window_seconds, event.timestamp.timestamp()
             )
-            if len(events_in_window) >= rule.threshold:
+            if self._is_triggered(rule, events_in_window):
                 match = RuleMatch(
                     rule=rule,
                     matched_events=tuple(events_in_window),
@@ -128,6 +128,16 @@ class RuleEngine:
                 f"Recommended action: {match.rule.response}"
             ),
         }
+
+    @staticmethod
+    def _is_triggered(rule: DetectionRule, events: list[NormalizedEvent]) -> bool:
+        """Apply the rule's threshold to the events currently in its window."""
+        if rule.rule_id == "SCAN_001":
+            # The rule counts distinct destination ports, not connections:
+            # a browser opening 100 connections to :443 is not a port scan.
+            ports = {e.dest_port for e in events if e.dest_port is not None}
+            return len(ports) >= rule.threshold
+        return len(events) >= rule.threshold
 
     @staticmethod
     def _event_matches_rule(event: NormalizedEvent, rule: DetectionRule) -> bool:
