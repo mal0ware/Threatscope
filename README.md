@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Status:** v0.1.0. A working single-node mini-SIEM (ingestion, detection, dashboard, optional JWT auth, per-IP rate limiting) with 141 passing tests. It is built for local use and is not yet hardened for multi-node or internet-facing deployment.
+**Status:** v0.1.0. A working single-node mini-SIEM (ingestion, detection, dashboard, optional JWT auth, per-IP rate limiting) with 168 passing tests. It is built for local use and is not yet hardened for multi-node or internet-facing deployment.
 
 ThreatScope is a real-time threat intelligence platform. It ingests system logs, runs ML-based anomaly detection and deterministic rules over them, and pushes security events to a live dashboard over WebSocket.
 
@@ -25,6 +25,7 @@ Captured from a live run in demo mode (`make demo`) with real log lines tailed i
 
 - [Architecture](#architecture)
 - [Detection capabilities](#detection-capabilities)
+- [Evaluation](#evaluation)
 - [Tech stack](#tech-stack)
 - [Quick start](#quick-start)
 - [Usage](#usage)
@@ -99,12 +100,52 @@ A watchdog-based collector tails the log files in real time and detects log rota
 
 | Rule | Trigger condition | Severity |
 |------|-------------------|----------|
-| `BRUTE_001` | >10 SSH failures from same IP within 5 minutes | High |
-| `PRIV_001` | sudo failure followed by sudo success from same user within 3 minutes | Critical |
-| `SCAN_001` | >50 unique destination ports from same IP within 1 minute | Medium |
-| `EXFIL_001` | Outbound transfer volume >3 standard deviations above baseline | High |
+| `BRUTE_001` | 10 or more SSH password failures from the same IP within 5 minutes | High |
+| `PRIV_001` | A sudo success that follows a sudo failure by the same user within 2 minutes | Critical |
+| `SCAN_001` | 50 or more distinct destination ports from the same IP within 1 minute | Medium |
+| `EXFIL_001` | A flow whose outbound bytes are more than 3 standard deviations above the sending host's own history (needs 30 earlier flows from that host) | High |
 
-Rules use sliding time windows grouped per key (source IP or username), and a rule's window resets after it fires.
+Rules use sliding windows grouped per key (source IP or username), and a rule's window resets after it fires. Windows are measured on the log timestamps, so replaying a backlog gives the same alerts as reading the lines live.
+
+## Evaluation
+
+`evals/` holds a labelled corpus and a runner that scores the detectors against it:
+
+```bash
+python -m evals.generate_corpus          # rebuild evals/corpus/ from the fixed seed
+python -m evals.generate_corpus --check  # confirm the committed corpus matches the seed
+python -m evals.run_scorecard            # full report, including every miss
+python -m evals.run_scorecard --markdown # just the table below
+```
+
+The corpus is synthetic. I wrote it, and I also wrote and tuned the detectors, so treat these numbers as a regression check rather than evidence of how ThreatScope does on real traffic. It covers one simulated day: about 20,000 records of auth.log, dnsmasq and cron/systemd lines, plus network flow records fed in as normalized events (there is no network log parser yet). Each record belongs to one of 43 scenarios. The 26 attack scenarios name the detector that should catch them. The 17 benign ones include near-misses: password typos, an office behind one NAT address, a script retrying a stale password every minute, an admin mistyping a sudo password, page loads that open 100+ connections, a monitor checking 30 ports a minute, a large git push, CDN hostnames, and malware-hash lookups over DNS.
+
+The runner sends log lines through the real parsers and every event through `DetectionPipeline._process_event`. Only alert storage is swapped for a list. An alert counts against the scenario of the event that raised it. Precision is per alert, recall is per attack scenario, and the last column counts false alerts raised on benign scenarios per 1,000 benign events.
+
+Results on 2026-12-16:
+
+| Detector | Alerts | TP | FP | Precision | Recall (scenarios) | False alerts / 1k benign |
+|---|---:|---:|---:|---:|---:|---:|
+| `BRUTE_001` | 13 | 13 | 0 | 100.0% | 62.5% (5/8) | 0.00 |
+| `PRIV_001` | 9 | 1 | 8 | 11.1% | 50.0% (1/2) | 0.47 |
+| `SCAN_001` | 22 | 22 | 0 | 100.0% | 50.0% (2/4) | 0.00 |
+| `EXFIL_001` | 117 | 39 | 78 | 33.3% | 66.7% (2/3) | 4.57 |
+| `DNS_TUNNELING` | 132 | 100 | 32 | 75.8% | 66.7% (2/3) | 1.76 |
+| `DNS_DGA` | 26 | 2 | 24 | 7.7% | 50.0% (1/2) | 1.41 |
+| `LOGIN_ANOMALY` | 0 | 0 | 0 | n/a | 0.0% (0/2) | 0.00 |
+| **OVERALL** | **319** | **177** | **142** | **55.5%** | **54.2% (13/24)** | **8.20** |
+
+Before the fixes that came with this corpus, the same run gave 4,266 alerts at 8.5% precision and 195.7 false alerts per 1,000 benign events. The rule engine windowed events by arrival time instead of log time, SCAN_001 counted connections instead of distinct ports, PRIV_001 fired on every sudo, EXFIL_001 had no baseline, and the auth parser dropped IPv6 clients and keyboard-interactive failures.
+
+Known misses, which the runner prints as `GAP`:
+
+- `LOGIN_ANOMALY` never fires. The pipeline creates the Isolation Forest but never trains it, so every login scores 0. The network anomaly model is not wired into the pipeline at all.
+- Brute force that is slow (one guess a minute), spread over many IPs, or collapsed by rsyslog into "message repeated N times" lines.
+- `PRIV_001` misses "user NOT in sudoers" attempts, because no success follows them. It fires when an admin mistypes a sudo password once, which matches the rule as written.
+- `SCAN_001` misses slow scans and horizontal sweeps of one port across many hosts.
+- `EXFIL_001` misses a bulk upload from a host with no flow history yet, and fires on the heavy tail of ordinary browsing.
+- The DNS heuristics miss tunnels that split data into short labels and letters-only DGA names. They flag UUID-style SaaS hostnames as DGA and MD5 hash lookups as tunnels.
+- Nothing looks for persistence, such as a malicious cron job or a new UID-0 account.
 
 ## Tech stack
 
@@ -118,7 +159,7 @@ Rules use sliding time windows grouped per key (source IP or username), and a ru
 | Visualization | Recharts, D3.js (force layout) | Recharts for time-series and bar charts, D3 for the interactive network topology graph |
 | Desktop | Tauri 2.x (Rust) | ~10MB binary vs Electron's ~150MB, native system tray and notifications |
 | CI/CD | GitHub Actions | Python 3.11/3.12/3.13 matrix, frontend type-check + build, cross-platform Tauri releases |
-| Quality | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 141 tests across unit, integration, and security suites |
+| Quality | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 168 tests across unit, integration, and security suites |
 
 ## Quick start
 
@@ -238,7 +279,7 @@ With `--debug`, interactive API docs are served at `/docs`.
 pytest tests/ -v
 
 # Run by category
-pytest tests/unit/ -v          # 87 unit tests
+pytest tests/unit/ -v          # 114 unit tests
 pytest tests/integration/ -v   # 20 integration tests
 pytest tests/security/ -v      # 34 security tests
 
@@ -252,12 +293,13 @@ npx tsc --noEmit    # type check
 npm run build       # production build
 ```
 
-The 141 tests cover:
+The 168 tests cover:
 - Parser correctness (auth log, syslog, dnsmasq DNS queries, parser routing, edge cases, immutability)
 - Event bus pub-sub (subscribe, unsubscribe, ring buffer eviction, slow consumers)
 - Event persistence (bus-to-SQLite writes, FTS indexing of persisted rows, bad-event isolation)
 - ML models (Isolation Forest training/scoring, DNS feature extraction, Z-score flagging)
-- Rule engine (threshold triggers, per-key grouping, window resets, alert generation)
+- Rule engine (threshold triggers, per-key grouping, window resets, log-time windows, distinct-port scans, sudo failure-then-success, per-host exfiltration baselines, alert generation)
+- Eval corpus (committed corpus matches the seeded generator, labels are complete, the scorecard runner replays it)
 - Threat narrator (template rendering, fallback behavior)
 - API integration (search, filtering, full-text search, malformed-query 400s, pagination, error handling, stats)
 - File tailer (event publishing, existing content skip, missing source handling)
@@ -357,6 +399,10 @@ threatscope/
 │   │   └── lib/              # API client, TypeScript interfaces
 │   └── src-tauri/            # Tauri v2 desktop wrapper (Rust)
 │       └── src/main.rs       # System tray, native menu, window management
+├── evals/
+│   ├── generate_corpus.py    # Seeded generator for the labelled synthetic corpus
+│   ├── run_scorecard.py      # Replays the corpus through the pipeline, prints the scorecard
+│   └── corpus/               # events.jsonl + scenarios.json (generated, committed)
 ├── scripts/
 │   └── generate_demo_data.py # Synthetic event seeder + live replay burst (brute force, port scan, DNS, baseline)
 ├── tests/
