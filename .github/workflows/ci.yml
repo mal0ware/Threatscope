@@ -38,10 +38,16 @@ jobs:
         run: ruff check .
 
       - name: Type check
-        run: mypy agent/ ml/ api/ --ignore-missing-imports
+        run: mypy agent/ ml/ api/ evals/ --ignore-missing-imports
 
       - name: Test
         run: pytest tests/ -v --tb=short
+
+      - name: Eval corpus matches its seed
+        run: python -m evals.generate_corpus --check
+
+      - name: Detection scorecard
+        run: python -m evals.run_scorecard
 
   frontend:
     name: Frontend
