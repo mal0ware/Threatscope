@@ -167,8 +167,8 @@
       "expected": [
         "EXFIL_001"
       ],
-      "technique": "Exfiltration split into many medium-sized flows",
-      "description": "Workstation 10.0.0.103 sends 600 x ~40 KB flows (its usual flows are a few KB) to one external IP in 10 minutes",
+      "technique": "Exfiltration split into many normal-sized flows",
+      "description": "Workstation 10.0.0.103 sends 600 x ~40 KB flows to one external IP in 10 minutes",
       "records": 600
     },
     {
@@ -392,6 +392,16 @@
       "technique": "Malware-hash reputation lookups over DNS (near-miss for DNS_TUNNELING)",
       "description": "Mail server checks attachment MD5s against Team Cymru's hash registry",
       "records": 30
+    },
+    {
+      "id": "atk-exfil-ramp",
+      "attack": true,
+      "expected": [
+        "EXFIL_001"
+      ],
+      "technique": "Exfiltration that ramps up gradually",
+      "description": "Workstation 10.0.0.104 uploads to one external IP every ~2 minutes for 2 hours, each flow about 15% bigger than the last (6 KB growing to about 26 MB)",
+      "records": 60
     }
   ]
 }

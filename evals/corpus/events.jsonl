@@ -12834,6 +12834,7 @@
 {"bytes_out": 21381, "dest_ip": "176.238.127.128", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 13:31:37"}
 {"bytes_out": 1279, "dest_ip": "77.30.22.232", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 13:31:39"}
 {"line": "Jun 10 13:31:41 dnsmasq[817]: query[A] nas.lan from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 6782, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:31:43"}
 {"line": "Jun 10 13:31:46 dnsmasq[817]: query[A] upload.wikimedia.org from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:31:46 dnsmasq[817]: query[AAAA] en.wikipedia.org from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:31:47 dnsmasq[817]: query[HTTPS] unpkg.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
@@ -12877,6 +12878,7 @@
 {"bytes_out": 5398, "dest_ip": "91.148.114.113", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 13:33:53"}
 {"bytes_out": 3764, "dest_ip": "5.79.80.93", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.103", "src": "network", "ts": "Jun 10 13:33:54"}
 {"line": "Jun 10 13:33:57 dnsmasq[817]: query[HTTPS] en.wikipedia.org from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 7766, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:34:00"}
 {"bytes_out": 1731, "dest_ip": "45.211.27.238", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 13:34:01"}
 {"line": "Jun 10 13:34:15 dnsmasq[817]: query[A] s3.amazonaws.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:34:15 dnsmasq[817]: query[HTTPS] gitlab.internal.lan from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
@@ -12913,6 +12915,7 @@
 {"line": "Jun 10 13:35:43 dnsmasq[817]: query[A] crl.globalsign.com from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:35:43 dnsmasq[817]: query[A] www.cloudflare.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:35:45 dnsmasq[817]: query[AAAA] api.spotify.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 8698, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:35:47"}
 {"bytes_out": 8906, "dest_ip": "23.41.244.248", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.105", "src": "network", "ts": "Jun 10 13:35:51"}
 {"bytes_out": 1857, "dest_ip": "5.209.122.156", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 13:35:54"}
 {"bytes_out": 563, "dest_ip": "141.198.15.241", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 13:35:58"}
@@ -12942,6 +12945,7 @@
 {"line": "Jun 10 13:37:34 dnsmasq[817]: query[A] s3.amazonaws.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:37:36 dnsmasq[817]: query[A] production.cloudflare.docker.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1707, "dest_ip": "62.162.191.146", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 13:37:36"}
+{"bytes_out": 10936, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:37:40"}
 {"line": "Jun 10 13:37:41 dnsmasq[817]: query[AAAA] stackoverflow.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 6342, "dest_ip": "141.186.23.61", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 13:37:41"}
 {"line": "Jun 10 13:37:43 dnsmasq[817]: query[A] 50.0.0.10.in-addr.arpa from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
@@ -12988,6 +12992,7 @@
 {"bytes_out": 6233, "dest_ip": "176.125.16.115", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.100", "src": "network", "ts": "Jun 10 13:39:44"}
 {"line": "Jun 10 13:39:45 dnsmasq[817]: query[HTTPS] github.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1953, "dest_ip": "103.233.147.109", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 13:39:45"}
+{"bytes_out": 11909, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:39:51"}
 {"line": "Jun 10 13:39:55 dnsmasq[817]: query[A] fonts.googleapis.com from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 325, "dest_ip": "176.228.91.104", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.100", "src": "network", "ts": "Jun 10 13:39:56"}
 {"line": "Jun 10 13:40:00 web01 CRON[37226]: (www-data) CMD (php /var/www/html/cron.php >/dev/null)", "scenario": "ben-syslog-cron", "src": "syslog"}
@@ -13025,6 +13030,7 @@
 {"bytes_out": 1618, "dest_ip": "23.39.41.159", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 13:41:45"}
 {"line": "Jun 10 13:41:48 dnsmasq[817]: query[HTTPS] outlook.office365.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 3931, "dest_ip": "103.166.231.240", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 13:41:50"}
+{"bytes_out": 13885, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:41:51"}
 {"bytes_out": 5649, "dest_ip": "77.8.150.219", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.100", "src": "network", "ts": "Jun 10 13:41:51"}
 {"line": "Jun 10 13:41:52 dnsmasq[817]: query[A] dyxf3wr6dzvqr6.cloudfront.net from 10.0.0.40", "scenario": "ben-dns-cdn", "src": "dns"}
 {"line": "Jun 10 13:41:56 dnsmasq[817]: query[HTTPS] ntp.ubuntu.com from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13063,6 +13069,7 @@
 {"line": "Jun 10 13:43:39 dnsmasq[817]: query[HTTPS] news.ycombinator.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:43:39 web01 sudo:    bob : TTY=pts/1 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/docker ps", "scenario": "ben-sudo-typo", "src": "auth"}
 {"line": "Jun 10 13:43:40 dnsmasq[817]: query[A] fonts.googleapis.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 16432, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:43:42"}
 {"bytes_out": 3731, "dest_ip": "212.229.40.54", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:43:44"}
 {"line": "Jun 10 13:43:51 dnsmasq[817]: query[A] wpad.lan from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:43:56 dnsmasq[817]: query[AAAA] time.cloudflare.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13104,6 +13111,7 @@
 {"bytes_out": 1270, "dest_ip": "45.9.169.184", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 13:45:33"}
 {"line": "Jun 10 13:45:34 dnsmasq[817]: query[HTTPS] printer.lan from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 553, "dest_ip": "23.125.17.73", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.101", "src": "network", "ts": "Jun 10 13:45:35"}
+{"bytes_out": 17643, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:45:50"}
 {"bytes_out": 1271, "dest_ip": "212.72.1.84", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 13:45:52"}
 {"bytes_out": 2039, "dest_ip": "5.185.138.143", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.103", "src": "network", "ts": "Jun 10 13:45:52"}
 {"bytes_out": 2201, "dest_ip": "193.237.62.121", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 13:45:52"}
@@ -13157,6 +13165,7 @@
 {"line": "Jun 10 13:48:01 dnsmasq[817]: query[A] ocsp.digicert.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 796, "dest_ip": "141.84.144.166", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 13:48:03"}
 {"line": "Jun 10 13:48:04 dnsmasq[817]: query[A] outlook.office365.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 21003, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:48:10"}
 {"bytes_out": 3634, "dest_ip": "212.112.8.202", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 13:48:11"}
 {"line": "Jun 10 13:48:15 web01 sudo:    alice : TTY=pts/4 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update", "scenario": "ben-sudo-admin", "src": "auth"}
 {"line": "Jun 10 13:48:17 dnsmasq[817]: query[A] api.spotify.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13187,6 +13196,7 @@
 {"bytes_out": 3281, "dest_ip": "5.82.42.27", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 13:49:55"}
 {"line": "Jun 10 13:50:00 web01 CRON[7690]: (www-data) CMD (php /var/www/html/cron.php >/dev/null)", "scenario": "ben-syslog-cron", "src": "syslog"}
 {"bytes_out": 2504, "dest_ip": "141.207.32.58", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:50:00"}
+{"bytes_out": 23649, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:50:00"}
 {"bytes_out": 2667, "dest_ip": "45.205.64.43", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 13:50:02"}
 {"line": "Jun 10 13:50:02 web01 sudo:   zabbix : PWD=/ ; USER=root ; COMMAND=/usr/sbin/smartctl -H /dev/sda", "scenario": "ben-sudo-monitoring", "src": "auth"}
 {"bytes_out": 4810, "dest_ip": "77.106.42.199", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 13:50:02"}
@@ -13229,6 +13239,7 @@
 {"line": "Jun 10 13:51:36 dnsmasq[817]: query[A] upload.wikimedia.org from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:51:37 dnsmasq[817]: query[HTTPS] connectivity-check.ubuntu.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:51:41 dnsmasq[817]: query[HTTPS] production.cloudflare.docker.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 28115, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:51:47"}
 {"line": "Jun 10 13:51:48 dnsmasq[817]: query[A] ec2-53-130-244-238.compute-1.amazonaws.com from 10.0.0.102", "scenario": "ben-dns-cdn", "src": "dns"}
 {"bytes_out": 2455, "dest_ip": "212.119.87.252", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.101", "src": "network", "ts": "Jun 10 13:51:54"}
 {"line": "Jun 10 13:51:56 dnsmasq[817]: query[A] news.ycombinator.com from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13272,6 +13283,7 @@
 {"line": "Jun 10 13:53:57 dnsmasq[817]: query[HTTPS] ocsp.pki.goog from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:54:03 dnsmasq[817]: query[AAAA] ocsp.pki.goog from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1589, "dest_ip": "212.227.12.172", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 13:54:03"}
+{"bytes_out": 30818, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:54:05"}
 {"line": "Jun 10 13:54:07 dnsmasq[817]: query[A] slack.com from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:54:09 dnsmasq[817]: query[A] github.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:54:11 dnsmasq[817]: query[AAAA] slack.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13309,6 +13321,7 @@
 {"line": "Jun 10 13:55:43 dnsmasq[817]: query[A] 0f2f8f2d-2fe1-411d-8b35-8e2bcbdd2738.tenants.saas-example.com from 10.0.0.40", "scenario": "ben-dns-cdn", "src": "dns"}
 {"line": "Jun 10 13:55:47 dnsmasq[817]: query[TXT] c5c69899e97ce8b64c5d50e992362ace.malware.hash.cymru.com from 10.0.0.12", "scenario": "ben-dns-hash-lookups", "src": "dns"}
 {"line": "Jun 10 13:55:53 dnsmasq[817]: query[A] www.google.com from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 35466, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:55:54"}
 {"line": "Jun 10 13:55:55 dnsmasq[817]: query[A] spclient.wg.spotify.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:55:56 dnsmasq[817]: query[A] rr8---sn-zjch0nf0.googlevideo.com from 10.0.0.41", "scenario": "ben-dns-cdn", "src": "dns"}
 {"line": "Jun 10 13:55:58 dnsmasq[817]: query[A] files.pythonhosted.org from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13344,6 +13357,7 @@
 {"line": "Jun 10 13:57:39 dnsmasq[817]: query[A] gateway.icloud.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:57:50 dnsmasq[817]: query[A] dl.google.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1492, "dest_ip": "23.164.170.25", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 13:58:01"}
+{"bytes_out": 41346, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 13:58:02"}
 {"line": "Jun 10 13:58:14 dnsmasq[817]: query[A] ec2-233-239-142-57.compute-1.amazonaws.com from 10.0.0.104", "scenario": "ben-dns-cdn", "src": "dns"}
 {"line": "Jun 10 13:58:17 dnsmasq[817]: query[A] wss-primary.slack.com from 10.0.0.103", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 13:58:24 dnsmasq[817]: query[A] rr8---sn-532eoeeq.googlevideo.com from 10.0.0.60", "scenario": "ben-dns-cdn", "src": "dns"}
@@ -13373,6 +13387,7 @@
 {"bytes_out": 6757, "dest_ip": "103.24.14.183", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 14:00:01"}
 {"bytes_out": 1394, "dest_ip": "141.175.164.251", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:00:01"}
 {"bytes_out": 1686, "dest_ip": "77.25.139.188", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 14:00:03"}
+{"bytes_out": 49018, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:00:12"}
 {"bytes_out": 6216, "dest_ip": "141.156.227.65", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 14:00:25"}
 {"line": "Jun 10 14:00:29 dnsmasq[817]: query[A] 50.0.0.10.in-addr.arpa from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 3014, "dest_ip": "141.167.68.131", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 14:00:30"}
@@ -13417,6 +13432,7 @@
 {"bytes_out": 5828, "dest_ip": "62.218.81.241", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 14:02:12"}
 {"line": "Jun 10 14:02:13 dnsmasq[817]: query[A] mail.google.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 9461, "dest_ip": "45.30.86.95", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.100", "src": "network", "ts": "Jun 10 14:02:13"}
+{"bytes_out": 58410, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:02:19"}
 {"line": "Jun 10 14:02:24 dnsmasq[817]: query[A] update.googleapis.com from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:02:27 dnsmasq[817]: query[A] update.googleapis.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 4292, "dest_ip": "23.198.126.117", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 14:02:28"}
@@ -13448,6 +13464,7 @@
 {"line": "Jun 10 14:04:07 dnsmasq[817]: query[A] fonts.googleapis.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:04:11 dnsmasq[817]: query[A] cdn.jsdelivr.net from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 928, "dest_ip": "91.61.129.161", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 14:04:12"}
+{"bytes_out": 64537, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:04:16"}
 {"line": "Jun 10 14:04:19 dnsmasq[817]: query[A] upload.wikimedia.org from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:04:27 dnsmasq[817]: query[A] www.google.com from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:04:29 dnsmasq[817]: query[A] dpgd12rnuudnio.cloudfront.net from 10.0.0.102", "scenario": "ben-dns-cdn", "src": "dns"}
@@ -13496,6 +13513,7 @@
 {"line": "Jun 10 14:06:19 dnsmasq[817]: query[AAAA] production.cloudflare.docker.com from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:06:20 web01 sshd[16727]: Failed password for root from 45.155.205.99 port 35004 ssh2", "scenario": "atk-spray-single-ip", "src": "auth"}
 {"line": "Jun 10 14:06:21 dnsmasq[817]: query[A] registry.npmjs.org from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 76028, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:06:24"}
 {"bytes_out": 3201, "dest_ip": "185.143.149.114", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 14:06:29"}
 {"line": "Jun 10 14:06:33 dnsmasq[817]: query[A] v10.events.data.microsoft.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:06:37 web01 sshd[14925]: Invalid user admin from 45.155.205.99 port 41654", "scenario": "atk-spray-single-ip", "src": "auth"}
@@ -13541,6 +13559,7 @@
 {"line": "Jun 10 14:08:20 dnsmasq[817]: query[A] update.googleapis.com from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:08:24 web01 sshd[4629]: Invalid user git from 45.155.205.99 port 49845", "scenario": "atk-spray-single-ip", "src": "auth"}
 {"line": "Jun 10 14:08:24 web01 sshd[31360]: Failed password for invalid user git from 45.155.205.99 port 41158 ssh2", "scenario": "atk-spray-single-ip", "src": "auth"}
+{"bytes_out": 87369, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:08:26"}
 {"line": "Jun 10 14:08:35 dnsmasq[817]: query[A] api.github.com from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 2049, "dest_ip": "45.207.194.121", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 14:08:37"}
 {"line": "Jun 10 14:08:41 dnsmasq[817]: query[A] outlook.office365.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13595,6 +13614,7 @@
 {"line": "Jun 10 14:10:17 dnsmasq[817]: query[HTTPS] www.cloudflare.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:10:17 dnsmasq[817]: query[A] gitlab.internal.lan from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 3905, "dest_ip": "212.113.210.37", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.101", "src": "network", "ts": "Jun 10 14:10:19"}
+{"bytes_out": 100251, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:10:20"}
 {"line": "Jun 10 14:10:24 dnsmasq[817]: query[A] fonts.gstatic.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1910, "dest_ip": "91.211.91.230", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.105", "src": "network", "ts": "Jun 10 14:10:27"}
 {"line": "Jun 10 14:10:30 dnsmasq[817]: query[HTTPS] github.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13633,6 +13653,7 @@
 {"line": "Jun 10 14:12:25 dnsmasq[817]: query[HTTPS] p32-caldav.icloud.com from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:12:26 dnsmasq[817]: query[A] files.pythonhosted.org from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:12:26 dnsmasq[817]: query[A] ocsp.digicert.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 113069, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:12:27"}
 {"line": "Jun 10 14:12:28 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx", "scenario": "ben-sudo-admin", "src": "auth"}
 {"line": "Jun 10 14:12:32 dnsmasq[817]: query[AAAA] archive.ubuntu.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:12:33 dnsmasq[817]: query[A] rr7---sn-20c3kqsw.googlevideo.com from 10.0.0.107", "scenario": "ben-dns-cdn", "src": "dns"}
@@ -13678,6 +13699,7 @@
 {"bytes_out": 19310, "dest_ip": "176.178.79.146", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.101", "src": "network", "ts": "Jun 10 14:14:17"}
 {"line": "Jun 10 14:14:22 dnsmasq[817]: query[A] news.ycombinator.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:14:23 dnsmasq[817]: query[A] outlook.office365.com from 10.0.0.103", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 129755, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:14:24"}
 {"line": "Jun 10 14:14:28 dnsmasq[817]: query[HTTPS] wss-primary.slack.com from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 5622, "dest_ip": "62.225.92.200", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 14:14:29"}
 {"line": "Jun 10 14:14:31 dnsmasq[817]: query[AAAA] zoom.us from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13719,6 +13741,7 @@
 {"line": "Jun 10 14:16:22 dnsmasq[817]: query[A] v10.events.data.microsoft.com from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1405, "dest_ip": "5.87.159.28", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.100", "src": "network", "ts": "Jun 10 14:16:22"}
 {"line": "Jun 10 14:16:35 dnsmasq[817]: query[A] registry.npmjs.org from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 155397, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:16:35"}
 {"line": "Jun 10 14:16:47 dnsmasq[817]: query[A] v10.events.data.microsoft.com from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:16:53 dnsmasq[817]: query[A] files.pythonhosted.org from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:16:54 dnsmasq[817]: query[HTTPS] ntp.ubuntu.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13762,6 +13785,7 @@
 {"line": "Jun 10 14:18:36 dnsmasq[817]: query[A] fonts.gstatic.com from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:18:44 dnsmasq[817]: query[A] login.microsoftonline.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:18:45 dnsmasq[817]: query[A] connectivity-check.ubuntu.com from 10.0.0.103", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 173327, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:18:47"}
 {"bytes_out": 1551, "dest_ip": "5.224.118.107", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.103", "src": "network", "ts": "Jun 10 14:18:53"}
 {"line": "Jun 10 14:18:54 dnsmasq[817]: query[AAAA] archive.ubuntu.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1623, "dest_ip": "5.64.134.128", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:18:55"}
@@ -13810,6 +13834,7 @@
 {"line": "Jun 10 14:20:45 dnsmasq[817]: query[AAAA] news.ycombinator.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 6435, "dest_ip": "45.167.102.218", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 14:20:45"}
 {"line": "Jun 10 14:20:46 dnsmasq[817]: query[AAAA] v10.events.data.microsoft.com from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 195626, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:20:46"}
 {"line": "Jun 10 14:20:53 dnsmasq[817]: query[AAAA] unpkg.com from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 3001, "dest_ip": "5.32.190.102", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:20:59"}
 {"bytes_out": 2036, "dest_ip": "193.78.3.1", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 14:21:05"}
@@ -13851,6 +13876,7 @@
 {"bytes_out": 3121, "dest_ip": "176.228.196.245", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:22:39"}
 {"line": "Jun 10 14:22:40 dnsmasq[817]: query[HTTPS] dl.google.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:22:40 dnsmasq[817]: query[AAAA] www.youtube.com from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 221646, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:22:41"}
 {"bytes_out": 6181, "dest_ip": "5.1.52.227", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 14:22:44"}
 {"bytes_out": 971, "dest_ip": "176.46.162.216", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 14:22:54"}
 {"line": "Jun 10 14:22:55 dnsmasq[817]: query[AAAA] www.cloudflare.com from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13883,6 +13909,7 @@
 {"line": "Jun 10 14:24:36 dnsmasq[817]: query[A] github.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:24:37 dnsmasq[817]: query[A] production.cloudflare.docker.com from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:24:45 dnsmasq[817]: query[A] registry.npmjs.org from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 254912, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:24:49"}
 {"line": "Jun 10 14:24:51 dnsmasq[817]: query[A] api.github.com from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:24:54 dnsmasq[817]: query[AAAA] wss-primary.slack.com from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 2544, "dest_ip": "91.142.65.133", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 14:24:58"}
@@ -13911,6 +13938,7 @@
 {"bytes_out": 2214, "dest_ip": "103.188.215.163", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 14:26:24"}
 {"line": "Jun 10 14:26:34 dnsmasq[817]: query[A] v10.events.data.microsoft.com from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 3174, "dest_ip": "77.74.56.78", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:26:44"}
+{"bytes_out": 300331, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:26:48"}
 {"line": "Jun 10 14:26:49 dnsmasq[817]: query[AAAA] www.google.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:26:50 dnsmasq[817]: query[AAAA] mail.google.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:27:00 dnsmasq[817]: query[HTTPS] 50.0.0.10.in-addr.arpa from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13944,6 +13972,7 @@
 {"line": "Jun 10 14:28:49 dnsmasq[817]: query[HTTPS] api.github.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:28:50 dnsmasq[817]: query[A] auth.docker.io from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:28:50 dnsmasq[817]: query[A] registry.npmjs.org from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 334550, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:28:50"}
 {"line": "Jun 10 14:28:51 dnsmasq[817]: query[HTTPS] upload.wikimedia.org from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 3468, "dest_ip": "185.204.90.17", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:28:54"}
 {"line": "Jun 10 14:29:00 dnsmasq[817]: query[A] s3.amazonaws.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
@@ -13985,6 +14014,7 @@
 {"bytes_out": 3322, "dest_ip": "185.128.11.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 14:30:35"}
 {"line": "Jun 10 14:30:36 dnsmasq[817]: query[A] news.ycombinator.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:30:41 dnsmasq[817]: query[AAAA] dl.google.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 402433, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:30:41"}
 {"line": "Jun 10 14:30:42 dnsmasq[817]: query[AAAA] time.cloudflare.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:30:56 dnsmasq[817]: query[A] ocsp.pki.goog from 10.0.0.103", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 4184, "dest_ip": "23.115.153.71", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 14:30:57"}
@@ -14017,6 +14047,7 @@
 {"line": "Jun 10 14:32:10 dnsmasq[817]: query[AAAA] ocsp.digicert.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:32:16 dnsmasq[817]: query[A] spclient.wg.spotify.com from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:32:21 dnsmasq[817]: query[AAAA] fonts.googleapis.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 474468, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:32:25"}
 {"line": "Jun 10 14:32:27 dnsmasq[817]: query[A] deb.debian.org from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1271, "dest_ip": "176.240.51.153", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 14:32:32"}
 {"line": "Jun 10 14:32:38 dnsmasq[817]: query[A] login.microsoftonline.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14055,6 +14086,7 @@
 {"line": "Jun 10 14:34:21 dnsmasq[817]: query[TXT] 4dbc179acc037ea1c1dc0b3813a71a04.malware.hash.cymru.com from 10.0.0.12", "scenario": "ben-dns-hash-lookups", "src": "dns"}
 {"bytes_out": 4241, "dest_ip": "45.28.217.149", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 14:34:29"}
 {"line": "Jun 10 14:34:32 dnsmasq[817]: query[HTTPS] www.cloudflare.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 538735, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:34:39"}
 {"line": "Jun 10 14:34:41 dnsmasq[817]: query[A] slack.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 818, "dest_ip": "185.243.45.230", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.103", "src": "network", "ts": "Jun 10 14:34:41"}
 {"line": "Jun 10 14:34:47 dnsmasq[817]: query[HTTPS] fonts.googleapis.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14095,6 +14127,7 @@
 {"bytes_out": 2809, "dest_ip": "77.102.228.170", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 14:36:21"}
 {"line": "Jun 10 14:36:23 dnsmasq[817]: query[A] 50.0.0.10.in-addr.arpa from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:36:25 dnsmasq[817]: query[A] production.cloudflare.docker.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 611687, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:36:27"}
 {"line": "Jun 10 14:36:32 web01 sudo:    bob : TTY=pts/3 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/docker ps", "scenario": "ben-sudo-admin", "src": "auth"}
 {"line": "Jun 10 14:36:40 dnsmasq[817]: query[AAAA] api.spotify.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:36:40 dnsmasq[817]: query[HTTPS] update.googleapis.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14127,6 +14160,7 @@
 {"bytes_out": 7025, "dest_ip": "185.233.105.9", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:37:57"}
 {"bytes_out": 3167, "dest_ip": "103.18.167.174", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:37:57"}
 {"line": "Jun 10 14:38:03 dnsmasq[817]: query[HTTPS] dl.google.com from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 672549, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:38:08"}
 {"line": "Jun 10 14:38:18 dnsmasq[817]: query[A] _ldap._tcp.dc._msdcs.corp.lan from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1447, "dest_ip": "23.206.210.89", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:38:18"}
 {"line": "Jun 10 14:38:20 dnsmasq[817]: query[AAAA] nas.lan from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14157,6 +14191,7 @@
 {"line": "Jun 10 14:40:09 dnsmasq[817]: query[A] e57118.b.akamaiedge.net from 10.0.0.109", "scenario": "ben-dns-cdn", "src": "dns"}
 {"line": "Jun 10 14:40:13 dnsmasq[817]: query[A] dewvs9swvlfx4k.cloudfront.net from 10.0.0.108", "scenario": "ben-dns-cdn", "src": "dns"}
 {"line": "Jun 10 14:40:16 dnsmasq[817]: query[A] ec2-182-49-56-96.compute-1.amazonaws.com from 10.0.0.104", "scenario": "ben-dns-cdn", "src": "dns"}
+{"bytes_out": 826607, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:40:24"}
 {"line": "Jun 10 14:40:25 dnsmasq[817]: query[AAAA] fonts.googleapis.com from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:40:26 dnsmasq[817]: query[A] connectivity-check.ubuntu.com from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 3192, "dest_ip": "103.9.27.139", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.101", "src": "network", "ts": "Jun 10 14:40:26"}
@@ -14196,6 +14231,7 @@
 {"bytes_out": 3737, "dest_ip": "212.221.24.158", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.101", "src": "network", "ts": "Jun 10 14:42:26"}
 {"bytes_out": 376295134, "dest_ip": "103.224.182.9", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-bulk", "source_ip": "10.0.0.105", "src": "network", "ts": "Jun 10 14:42:31"}
 {"bytes_out": 5319, "dest_ip": "5.30.128.92", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:42:36"}
+{"bytes_out": 938256, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:42:42"}
 {"line": "Jun 10 14:42:49 dnsmasq[817]: query[AAAA] i.ytimg.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:42:49 dnsmasq[817]: query[A] stackoverflow.com from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:42:52 dnsmasq[817]: query[A] gitlab.internal.lan from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14240,6 +14276,7 @@
 {"line": "Jun 10 14:44:36 dnsmasq[817]: query[A] unpkg.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:44:37 dnsmasq[817]: query[HTTPS] security.ubuntu.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 2288, "dest_ip": "45.207.79.212", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:44:37"}
+{"bytes_out": 1044302, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:44:38"}
 {"line": "Jun 10 14:44:40 dnsmasq[817]: query[A] 50.0.0.10.in-addr.arpa from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 3438, "dest_ip": "91.122.209.159", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:44:41"}
 {"line": "Jun 10 14:44:42 dnsmasq[817]: query[A] cdn.jsdelivr.net from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14274,6 +14311,7 @@
 {"bytes_out": 4709, "dest_ip": "62.207.153.77", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:46:28"}
 {"bytes_out": 20028, "dest_ip": "77.183.82.144", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.105", "src": "network", "ts": "Jun 10 14:46:30"}
 {"line": "Jun 10 14:46:34 dnsmasq[817]: query[A] 50.0.0.10.in-addr.arpa from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 1176373, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:46:44"}
 {"bytes_out": 3700, "dest_ip": "185.73.250.215", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:46:45"}
 {"line": "Jun 10 14:46:50 dnsmasq[817]: query[A] news.ycombinator.com from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:47:03 dnsmasq[817]: query[AAAA] www.google.com from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14317,6 +14355,7 @@
 {"line": "Jun 10 14:48:55 dnsmasq[817]: query[A] time.cloudflare.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:48:55 dnsmasq[817]: query[HTTPS] upload.wikimedia.org from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 2434, "dest_ip": "103.67.53.252", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 14:48:59"}
+{"bytes_out": 1407627, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:48:59"}
 {"line": "Jun 10 14:49:02 dnsmasq[817]: query[A] api.github.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:49:12 dnsmasq[817]: query[A] security.ubuntu.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:49:12 dnsmasq[817]: query[A] crl.globalsign.com from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14354,6 +14393,7 @@
 {"line": "Jun 10 14:50:44 dnsmasq[817]: query[A] cdn.jsdelivr.net from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:50:45 dnsmasq[817]: query[A] wpad.lan from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 7201, "dest_ip": "5.142.106.241", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.103", "src": "network", "ts": "Jun 10 14:50:47"}
+{"bytes_out": 1575403, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:50:50"}
 {"bytes_out": 4596, "dest_ip": "5.229.45.250", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 14:50:51"}
 {"bytes_out": 1146, "dest_ip": "23.30.13.56", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 14:50:51"}
 {"line": "Jun 10 14:50:52 dnsmasq[817]: query[AAAA] gitlab.internal.lan from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14401,6 +14441,7 @@
 {"bytes_out": 7565, "dest_ip": "5.151.101.164", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:52:41"}
 {"bytes_out": 2765, "dest_ip": "62.135.107.23", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:52:42"}
 {"line": "Jun 10 14:52:45 dnsmasq[817]: query[AAAA] wss-primary.slack.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 1843965, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:52:50"}
 {"bytes_out": 1075, "dest_ip": "77.151.254.56", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.103", "src": "network", "ts": "Jun 10 14:52:57"}
 {"line": "Jun 10 14:53:02 dnsmasq[817]: query[A] files.pythonhosted.org from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:53:04 web01 sshd[57592]: Accepted publickey for erin from 10.0.0.104 port 48841 ssh2", "scenario": "ben-ssh-staff", "src": "auth"}
@@ -14448,6 +14489,7 @@
 {"line": "Jun 10 14:55:00 web01 CRON[14915]: (www-data) CMD (php /var/www/html/cron.php >/dev/null)", "scenario": "ben-syslog-cron", "src": "syslog"}
 {"line": "Jun 10 14:55:02 web01 sudo:   zabbix : PWD=/ ; USER=root ; COMMAND=/usr/sbin/smartctl -H /dev/sda", "scenario": "ben-sudo-monitoring", "src": "auth"}
 {"bytes_out": 9666, "dest_ip": "185.63.137.1", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.105", "src": "network", "ts": "Jun 10 14:55:04"}
+{"bytes_out": 2081411, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:55:05"}
 {"line": "Jun 10 14:55:09 dnsmasq[817]: query[HTTPS] api.spotify.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 2914, "dest_ip": "45.170.153.30", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 14:55:11"}
 {"bytes_out": 1042, "dest_ip": "185.93.76.105", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 14:55:22"}
@@ -14489,6 +14531,7 @@
 {"line": "Jun 10 14:57:02 web01 sshd[8871]: Accepted password for judy from 10.0.0.109 port 49368 ssh2", "scenario": "ben-ssh-typo", "src": "auth"}
 {"line": "Jun 10 14:57:02 web01 sshd[41955]: pam_unix(sshd:session): session opened for user judy(uid=1004) by (uid=0)", "scenario": "ben-ssh-typo", "src": "auth"}
 {"line": "Jun 10 14:57:08 dnsmasq[817]: query[A] api.spotify.com from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 2537941, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:57:08"}
 {"line": "Jun 10 14:57:11 dnsmasq[817]: query[AAAA] dl.google.com from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:57:13 dnsmasq[817]: query[A] crl.globalsign.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 4267, "dest_ip": "141.244.157.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:57:20"}
@@ -14522,6 +14565,7 @@
 {"line": "Jun 10 14:59:06 dnsmasq[817]: query[A] stackoverflow.com from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:59:07 dnsmasq[817]: query[A] production.cloudflare.docker.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 5020, "dest_ip": "45.224.3.130", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 14:59:07"}
+{"bytes_out": 2719841, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 14:59:17"}
 {"line": "Jun 10 14:59:22 dnsmasq[817]: query[A] gateway.icloud.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:59:27 dnsmasq[817]: query[A] printer.lan from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 14:59:28 dnsmasq[817]: query[AAAA] gateway.icloud.com from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14558,6 +14602,7 @@
 {"bytes_out": 2529, "dest_ip": "103.49.85.99", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 15:00:59"}
 {"bytes_out": 1940, "dest_ip": "62.247.56.144", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:01:00"}
 {"line": "Jun 10 15:01:04 dnsmasq[817]: query[HTTPS] mail.google.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 3168687, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:01:06"}
 {"line": "Jun 10 15:01:08 dnsmasq[817]: query[A] s3.amazonaws.com from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:01:10 dnsmasq[817]: query[A] production.cloudflare.docker.com from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:01:20 dnsmasq[817]: query[HTTPS] api.github.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14582,6 +14627,7 @@
 {"bytes_out": 3259, "dest_ip": "103.10.25.30", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:02:59"}
 {"line": "Jun 10 15:03:08 web01 sudo:    bob : TTY=pts/2 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/journalctl -u nginx", "scenario": "ben-sudo-admin", "src": "auth"}
 {"line": "Jun 10 15:03:09 dnsmasq[817]: query[AAAA] time.cloudflare.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 3722894, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:03:11"}
 {"line": "Jun 10 15:03:22 dnsmasq[817]: query[A] p32-caldav.icloud.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:03:27 dnsmasq[817]: query[A] 94cc2c99-a86a-447c-86b7-0f475f800bcd.tenants.saas-example.com from 10.0.0.101", "scenario": "ben-dns-cdn", "src": "dns"}
 {"line": "Jun 10 15:03:30 dnsmasq[817]: query[A] production.cloudflare.docker.com from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14613,6 +14659,7 @@
 {"line": "Jun 10 15:04:53 dnsmasq[817]: query[A] outlook.office365.com from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:04:56 dnsmasq[817]: query[HTTPS] slack.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 886, "dest_ip": "185.43.54.66", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 15:04:56"}
+{"bytes_out": 4333108, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:04:58"}
 {"line": "Jun 10 15:04:59 dnsmasq[817]: query[A] objects.githubusercontent.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:04:59 dnsmasq[817]: query[A] printer.lan from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:05:00 web01 CRON[15915]: (www-data) CMD (php /var/www/html/cron.php >/dev/null)", "scenario": "ben-syslog-cron", "src": "syslog"}
@@ -14665,6 +14712,7 @@
 {"bytes_out": 3718, "dest_ip": "62.218.234.216", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 15:07:00"}
 {"line": "Jun 10 15:07:02 dnsmasq[817]: query[HTTPS] en.wikipedia.org from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:07:08 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/docker ps", "scenario": "ben-sudo-admin", "src": "auth"}
+{"bytes_out": 5012897, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:07:12"}
 {"line": "Jun 10 15:07:14 dnsmasq[817]: query[AAAA] production.cloudflare.docker.com from 10.0.0.103", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:07:14 dnsmasq[817]: query[AAAA] unpkg.com from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1205, "dest_ip": "176.71.69.178", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 15:07:22"}
@@ -14694,6 +14742,7 @@
 {"bytes_out": 20523, "dest_ip": "185.36.94.177", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.100", "src": "network", "ts": "Jun 10 15:08:41"}
 {"line": "Jun 10 15:08:45 dnsmasq[817]: query[A] cdn.jsdelivr.net from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:08:48 dnsmasq[817]: query[A] _ldap._tcp.dc._msdcs.corp.lan from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 5608451, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:08:56"}
 {"line": "Jun 10 15:08:59 dnsmasq[817]: query[A] gateway.icloud.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:09:06 dnsmasq[817]: query[A] crl.globalsign.com from 10.0.0.102", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:09:09 dnsmasq[817]: query[A] en.wikipedia.org from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14728,6 +14777,7 @@
 {"line": "Jun 10 15:10:41 dnsmasq[817]: query[A] news.ycombinator.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:10:44 dnsmasq[817]: query[A] printer.lan from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 14229, "dest_ip": "5.63.152.166", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.106", "src": "network", "ts": "Jun 10 15:10:44"}
+{"bytes_out": 6661989, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:10:47"}
 {"line": "Jun 10 15:10:48 dnsmasq[817]: query[A] gitlab.internal.lan from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:10:56 dnsmasq[817]: query[AAAA] registry.npmjs.org from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 499, "dest_ip": "77.212.187.173", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:10:59"}
@@ -14860,6 +14910,7 @@
 {"bytes_out": 1080, "dest_ip": "91.163.224.12", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.101", "src": "network", "ts": "Jun 10 15:12:25"}
 {"line": "Jun 10 15:12:26 dnsmasq[817]: query[A] news.ycombinator.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:12:29 dnsmasq[817]: query[A] www.cloudflare.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 7446074, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:12:30"}
 {"line": "Jun 10 15:12:32 dnsmasq[817]: query[A] www.youtube.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 5999, "dest_ip": "91.102.181.93", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 15:12:32"}
 {"bytes_out": 4267, "dest_ip": "62.149.13.199", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 15:12:39"}
@@ -14905,6 +14956,7 @@
 {"bytes_out": 3284, "dest_ip": "5.15.252.227", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 15:14:13"}
 {"bytes_out": 2456, "dest_ip": "185.171.134.214", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 15:14:17"}
 {"bytes_out": 6780, "dest_ip": "212.213.25.229", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 15:14:20"}
+{"bytes_out": 8735747, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:14:25"}
 {"bytes_out": 2104, "dest_ip": "62.102.115.219", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.103", "src": "network", "ts": "Jun 10 15:14:27"}
 {"bytes_out": 2364, "dest_ip": "23.148.2.60", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.103", "src": "network", "ts": "Jun 10 15:14:29"}
 {"line": "Jun 10 15:14:31 dnsmasq[817]: query[AAAA] cdn.jsdelivr.net from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14937,6 +14989,7 @@
 {"line": "Jun 10 15:16:21 dnsmasq[817]: query[A] rr3---sn-w41iddva.googlevideo.com from 10.0.0.102", "scenario": "ben-dns-cdn", "src": "dns"}
 {"bytes_out": 24799, "dest_ip": "62.245.51.87", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:16:24"}
 {"line": "Jun 10 15:16:26 dnsmasq[817]: query[A] mail.google.com from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 9449165, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:16:29"}
 {"bytes_out": 16928, "dest_ip": "185.212.190.231", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.105", "src": "network", "ts": "Jun 10 15:16:30"}
 {"line": "Jun 10 15:16:32 dnsmasq[817]: query[A] spclient.wg.spotify.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:16:32 dnsmasq[817]: query[AAAA] update.googleapis.com from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
@@ -14984,6 +15037,7 @@
 {"bytes_out": 2124, "dest_ip": "103.208.81.173", "dest_port": 80, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 15:18:18"}
 {"line": "Jun 10 15:18:22 dnsmasq[817]: query[A] login.microsoftonline.com from 10.0.0.40", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:18:25 dnsmasq[817]: query[A] s3.amazonaws.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 10908621, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:18:25"}
 {"bytes_out": 2214, "dest_ip": "176.52.169.171", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 15:18:27"}
 {"bytes_out": 3429, "dest_ip": "185.113.109.162", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 15:18:29"}
 {"bytes_out": 2369, "dest_ip": "23.27.98.95", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 15:18:29"}
@@ -15025,6 +15079,7 @@
 {"line": "Jun 10 15:20:07 dnsmasq[817]: query[A] registry.npmjs.org from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:20:12 dnsmasq[817]: query[AAAA] registry.npmjs.org from 10.0.0.104", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:20:14 dnsmasq[817]: query[A] mail.google.com from 10.0.0.105", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 13663965, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:20:22"}
 {"bytes_out": 6510, "dest_ip": "212.213.67.177", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.108", "src": "network", "ts": "Jun 10 15:20:26"}
 {"line": "Jun 10 15:20:28 dnsmasq[817]: query[A] e51194.dscx.akamaiedge.net from 10.0.0.104", "scenario": "ben-dns-cdn", "src": "dns"}
 {"line": "Jun 10 15:20:31 dnsmasq[817]: query[HTTPS] upload.wikimedia.org from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
@@ -15066,6 +15121,7 @@
 {"line": "Jun 10 15:22:28 dnsmasq[817]: query[HTTPS] en.wikipedia.org from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:22:33 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx", "scenario": "ben-sudo-admin", "src": "auth"}
 {"line": "Jun 10 15:22:34 dnsmasq[817]: query[A] www.youtube.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 15321928, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:22:35"}
 {"line": "Jun 10 15:22:37 dnsmasq[817]: query[A] en.wikipedia.org from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:22:46 dnsmasq[817]: query[A] cdn.jsdelivr.net from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1736, "dest_ip": "141.241.53.246", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.102", "src": "network", "ts": "Jun 10 15:22:47"}
@@ -15098,6 +15154,7 @@
 {"line": "Jun 10 15:24:23 dnsmasq[817]: query[HTTPS] unpkg.com from 10.0.0.41", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:24:24 dnsmasq[817]: query[A] zoom.us from 10.0.0.100", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 425, "dest_ip": "193.249.115.112", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.107", "src": "network", "ts": "Jun 10 15:24:27"}
+{"bytes_out": 16986432, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:24:28"}
 {"line": "Jun 10 15:24:30 dnsmasq[817]: query[AAAA] zoom.us from 10.0.0.106", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:24:32 dnsmasq[817]: query[AAAA] teams.microsoft.com from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 1638, "dest_ip": "185.130.196.66", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 15:24:35"}
@@ -15140,6 +15197,7 @@
 {"bytes_out": 11247, "dest_ip": "141.16.226.85", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.105", "src": "network", "ts": "Jun 10 15:26:16"}
 {"line": "Jun 10 15:26:20 dnsmasq[817]: query[A] teams.microsoft.com from 10.0.0.109", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:26:23 dnsmasq[817]: query[AAAA] connectivity-check.ubuntu.com from 10.0.0.101", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 18970478, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:26:24"}
 {"line": "Jun 10 15:26:27 dnsmasq[817]: query[A] outlook.office365.com from 10.0.0.103", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 822, "dest_ip": "5.87.152.18", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.109", "src": "network", "ts": "Jun 10 15:26:32"}
 {"line": "Jun 10 15:26:37 dnsmasq[817]: query[A] _ldap._tcp.dc._msdcs.corp.lan from 10.0.0.103", "scenario": "ben-dns-normal", "src": "dns"}
@@ -15179,6 +15237,7 @@
 {"line": "Jun 10 15:28:24 dnsmasq[817]: query[A] gitlab.internal.lan from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:28:25 dnsmasq[817]: query[HTTPS] en.wikipedia.org from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
 {"bytes_out": 9131, "dest_ip": "77.182.108.13", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.103", "src": "network", "ts": "Jun 10 15:28:25"}
+{"bytes_out": 23012558, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:28:35"}
 {"line": "Jun 10 15:28:36 web01 sshd[26738]: Failed password for judy from 198.51.100.20 port 59928 ssh2", "scenario": "ben-ssh-office-nat", "src": "auth"}
 {"line": "Jun 10 15:28:37 dnsmasq[817]: query[AAAA] unpkg.com from 10.0.0.12", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:28:41 dnsmasq[817]: query[A] login.microsoftonline.com from 10.0.0.60", "scenario": "ben-dns-normal", "src": "dns"}
@@ -15228,6 +15287,7 @@
 {"line": "Jun 10 15:30:21 dnsmasq[817]: query[A] slack.com from 10.0.0.108", "scenario": "ben-dns-normal", "src": "dns"}
 {"line": "Jun 10 15:30:22 web01 sshd[44462]: Failed password for grace from 10.0.0.106 port 55432 ssh2", "scenario": "ben-ssh-typo", "src": "auth"}
 {"line": "Jun 10 15:30:23 dnsmasq[817]: query[A] connectivity-check.ubuntu.com from 10.0.0.107", "scenario": "ben-dns-normal", "src": "dns"}
+{"bytes_out": 25057145, "dest_ip": "185.177.59.21", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "atk-exfil-ramp", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:30:24"}
 {"bytes_out": 2651, "dest_ip": "185.35.198.152", "dest_port": 443, "event_type": "flow", "protocol": "tcp", "scenario": "ben-net-browsing", "source_ip": "10.0.0.104", "src": "network", "ts": "Jun 10 15:30:28"}
 {"line": "Jun 10 15:30:28 web01 sshd[53338]: Accepted password for grace from 10.0.0.106 port 34762 ssh2", "scenario": "ben-ssh-typo", "src": "auth"}
 {"line": "Jun 10 15:30:28 web01 sshd[16386]: pam_unix(sshd:session): session opened for user grace(uid=1005) by (uid=0)", "scenario": "ben-ssh-typo", "src": "auth"}

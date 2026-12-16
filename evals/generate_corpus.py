@@ -356,9 +356,8 @@ def attacks(c: Corpus) -> None:
     c.net(c.at(0.67), sid, "10.0.0.108", "176.123.4.10", 443, bytes_out=2_100_000_000)
 
     sid = c.scenario("atk-exfil-chunked", attack=True, expected=["EXFIL_001"],
-                     technique="Exfiltration split into many medium-sized flows",
-                     description="Workstation 10.0.0.103 sends 600 x ~40 KB flows (its usual flows "
-                                 "are a few KB) to one "
+                     technique="Exfiltration split into many normal-sized flows",
+                     description="Workstation 10.0.0.103 sends 600 x ~40 KB flows to one "
                                  "external IP in 10 minutes")
     t = c.at(17.3)
     for _ in range(600):
@@ -655,10 +654,33 @@ def benign(c: Corpus) -> None:
               "10.0.0.12", "TXT")
 
 
+def later_scenarios(c: Corpus) -> None:
+    """Scenarios added after the first release of the corpus.
+
+    They draw from their own random stream so the records generated above
+    stay byte-for-byte the same.
+    """
+    rng = c.rng
+
+    sid = c.scenario("atk-exfil-ramp", attack=True, expected=["EXFIL_001"],
+                     technique="Exfiltration that ramps up gradually",
+                     description="Workstation 10.0.0.104 uploads to one external IP every "
+                                 "~2 minutes for 2 hours, each flow about 15% bigger than the "
+                                 "last (6 KB growing to about 26 MB)")
+    t, size = c.at(13.5), 6_000.0
+    for _ in range(60):
+        t = c.jitter(t, 100, 140)
+        size *= 1.15
+        c.net(t, sid, "10.0.0.104", "185.177.59.21", 443,
+              bytes_out=int(size * rng.uniform(0.95, 1.05)))
+
+
 def build(seed: int = SEED) -> Corpus:
     corpus = Corpus(rng=random.Random(seed))
     attacks(corpus)
     benign(corpus)
+    corpus.rng = random.Random(seed + 1)
+    later_scenarios(corpus)
     return corpus
 
 
