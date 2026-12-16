@@ -109,6 +109,7 @@ class RuleEngine:
             e.to_dict()["timestamp"] for e in match.matched_events[:10]
         ]
         return {
+            "detector": match.rule.rule_id,
             "event_cluster": json.dumps(event_ids),
             "severity": match.rule.severity.value,
             "narrative": (

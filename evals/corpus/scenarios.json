@@ -1,0 +1,397 @@
+{
+  "seed": 20261216,
+  "scenarios": [
+    {
+      "id": "atk-brute-fast",
+      "attack": true,
+      "expected": [
+        "BRUTE_001"
+      ],
+      "technique": "SSH brute force",
+      "description": "40 password guesses from one external IP in about 90s",
+      "records": 78
+    },
+    {
+      "id": "atk-brute-then-success",
+      "attack": true,
+      "expected": [
+        "BRUTE_001"
+      ],
+      "technique": "SSH brute force with a successful guess",
+      "description": "25 guesses at root then an accepted password, same IP",
+      "records": 27
+    },
+    {
+      "id": "atk-spray-single-ip",
+      "attack": true,
+      "expected": [
+        "BRUTE_001"
+      ],
+      "technique": "Password spraying from one IP",
+      "description": "One password tried against 16 accounts in about 4 minutes",
+      "records": 31
+    },
+    {
+      "id": "atk-brute-ipv6",
+      "attack": true,
+      "expected": [
+        "BRUTE_001"
+      ],
+      "technique": "SSH brute force over IPv6",
+      "description": "30 guesses from one IPv6 address in about 2 minutes",
+      "records": 55
+    },
+    {
+      "id": "atk-brute-kbd-interactive",
+      "attack": true,
+      "expected": [
+        "BRUTE_001"
+      ],
+      "technique": "SSH brute force via PAM keyboard-interactive",
+      "description": "30 guesses logged as 'Failed keyboard-interactive/pam'",
+      "records": 57
+    },
+    {
+      "id": "atk-brute-collapsed",
+      "attack": true,
+      "expected": [
+        "BRUTE_001"
+      ],
+      "technique": "SSH brute force, rsyslog 'message repeated' collapsing",
+      "description": "36 guesses, but rsyslog folds runs of identical lines into 'message repeated N times' lines",
+      "records": 8
+    },
+    {
+      "id": "atk-spray-distributed",
+      "attack": true,
+      "expected": [
+        "BRUTE_001"
+      ],
+      "technique": "Distributed password spraying",
+      "description": "30 IPs, one or two guesses each, spread over 20 minutes",
+      "records": 40
+    },
+    {
+      "id": "atk-brute-slow",
+      "attack": true,
+      "expected": [
+        "BRUTE_001"
+      ],
+      "technique": "Low-and-slow SSH brute force",
+      "description": "One guess every 60-90s from one IP for 3 hours",
+      "records": 213
+    },
+    {
+      "id": "atk-sudo-guess",
+      "attack": true,
+      "expected": [
+        "PRIV_001"
+      ],
+      "technique": "sudo password guessing on a compromised account",
+      "description": "Three failed sudo attempts by dave, then a root shell",
+      "records": 6
+    },
+    {
+      "id": "atk-sudo-not-in-sudoers",
+      "attack": true,
+      "expected": [
+        "PRIV_001"
+      ],
+      "technique": "sudo attempts by an account with no sudo rights",
+      "description": "www-data (web shell) tries sudo three times and is refused",
+      "records": 3
+    },
+    {
+      "id": "atk-scan-fast",
+      "attack": true,
+      "expected": [
+        "SCAN_001"
+      ],
+      "technique": "Fast vertical TCP port scan",
+      "description": "1000 ports on one host in about 20s from an external IP",
+      "records": 1000
+    },
+    {
+      "id": "atk-scan-top100-internal",
+      "attack": true,
+      "expected": [
+        "SCAN_001"
+      ],
+      "technique": "Internal top-100 port scan (lateral movement)",
+      "description": "A workstation probes 100 common ports on the file server",
+      "records": 100
+    },
+    {
+      "id": "atk-scan-slow",
+      "attack": true,
+      "expected": [
+        "SCAN_001"
+      ],
+      "technique": "Slow port scan",
+      "description": "300 ports at one probe every ~6s (about 10 ports a minute)",
+      "records": 300
+    },
+    {
+      "id": "atk-scan-horizontal",
+      "attack": true,
+      "expected": [
+        "SCAN_001"
+      ],
+      "technique": "Horizontal sweep (one port, many hosts)",
+      "description": "Port 22 probed on 254 internal addresses in about 30s",
+      "records": 254
+    },
+    {
+      "id": "atk-exfil-bulk",
+      "attack": true,
+      "expected": [
+        "EXFIL_001"
+      ],
+      "technique": "Bulk upload to an external host",
+      "description": "Workstation 10.0.0.105 uploads three 300-800 MB archives mid-afternoon",
+      "records": 3
+    },
+    {
+      "id": "atk-exfil-cold-start",
+      "attack": true,
+      "expected": [
+        "EXFIL_001"
+      ],
+      "technique": "Bulk upload before any baseline exists",
+      "description": "Workstation 10.0.0.108 uploads 2 GB at 00:40, before it has sent much traffic that day",
+      "records": 1
+    },
+    {
+      "id": "atk-exfil-chunked",
+      "attack": true,
+      "expected": [
+        "EXFIL_001"
+      ],
+      "technique": "Exfiltration split into many normal-sized flows",
+      "description": "Workstation 10.0.0.103 sends 600 x ~40 KB flows to one external IP in 10 minutes",
+      "records": 600
+    },
+    {
+      "id": "atk-dns-tunnel-hex",
+      "attack": true,
+      "expected": [
+        "DNS_TUNNELING"
+      ],
+      "technique": "DNS tunnel, hex-encoded labels (dnscat2-style)",
+      "description": "60 TXT queries with 32-60 hex chars in the first label",
+      "records": 60
+    },
+    {
+      "id": "atk-dns-tunnel-base32",
+      "attack": true,
+      "expected": [
+        "DNS_TUNNELING"
+      ],
+      "technique": "DNS tunnel, base32 labels (iodine-style)",
+      "description": "40 NULL queries with 50-char base32 first labels",
+      "records": 40
+    },
+    {
+      "id": "atk-dns-tunnel-short-labels",
+      "attack": true,
+      "expected": [
+        "DNS_TUNNELING"
+      ],
+      "technique": "DNS tunnel with payload split into short labels",
+      "description": "40 queries carrying 48 hex chars as four 12-char labels",
+      "records": 40
+    },
+    {
+      "id": "atk-dga-alnum",
+      "attack": true,
+      "expected": [
+        "DNS_DGA"
+      ],
+      "technique": "DGA, digit-heavy alphanumeric names",
+      "description": "50 lookups of random 12-22 char letter+digit domains",
+      "records": 50
+    },
+    {
+      "id": "atk-dga-letters",
+      "attack": true,
+      "expected": [
+        "DNS_DGA"
+      ],
+      "technique": "DGA, letters-only names",
+      "description": "50 lookups of random 10-16 letter domains",
+      "records": 50
+    },
+    {
+      "id": "atk-login-new-source",
+      "attack": true,
+      "expected": [
+        "LOGIN_ANOMALY"
+      ],
+      "technique": "Stolen credentials used from a new location at night",
+      "description": "carol, who only logs in from her workstation during office hours, logs in from an external IP at 03:12",
+      "records": 2
+    },
+    {
+      "id": "atk-login-new-source-2",
+      "attack": true,
+      "expected": [
+        "LOGIN_ANOMALY"
+      ],
+      "technique": "Stolen key used from a new location at night",
+      "description": "frank's key is used from an external IP at 23:40",
+      "records": 2
+    },
+    {
+      "id": "atk-persist-cron",
+      "attack": true,
+      "expected": [],
+      "technique": "Persistence via a malicious cron job",
+      "description": "root crontab entry that pipes a remote script to bash",
+      "records": 43
+    },
+    {
+      "id": "atk-persist-uid0-user",
+      "attack": true,
+      "expected": [],
+      "technique": "Backdoor account with UID 0",
+      "description": "useradd creates a second UID-0 account",
+      "records": 1
+    },
+    {
+      "id": "ben-ssh-staff",
+      "attack": false,
+      "expected": [],
+      "technique": "Normal staff SSH logins",
+      "description": "Key-based logins from staff workstations in office hours",
+      "records": 86
+    },
+    {
+      "id": "ben-ssh-automation",
+      "attack": false,
+      "expected": [],
+      "technique": "CI and config-management SSH",
+      "description": "deploy every 15 min from CI, ansible hourly",
+      "records": 240
+    },
+    {
+      "id": "ben-ssh-typo",
+      "attack": false,
+      "expected": [],
+      "technique": "Password typos (near-miss for BRUTE_001)",
+      "description": "Users mistype their password once or twice, then log in",
+      "records": 105
+    },
+    {
+      "id": "ben-ssh-office-nat",
+      "attack": false,
+      "expected": [],
+      "technique": "Many users behind one NAT address (near-miss for BRUTE_001)",
+      "description": "Branch office NAT: about 45 scattered failures over the day, worst 5 minutes has 6",
+      "records": 123
+    },
+    {
+      "id": "ben-ssh-stale-password",
+      "attack": false,
+      "expected": [],
+      "technique": "Script retrying a stale password (near-miss for BRUTE_001)",
+      "description": "A backup script retries every 60s for 2 hours after a password change",
+      "records": 240
+    },
+    {
+      "id": "ben-sudo-admin",
+      "attack": false,
+      "expected": [],
+      "technique": "Admins using sudo normally",
+      "description": "alice and bob run sudo commands through the day",
+      "records": 120
+    },
+    {
+      "id": "ben-sudo-monitoring",
+      "attack": false,
+      "expected": [],
+      "technique": "Monitoring agent with NOPASSWD sudo",
+      "description": "zabbix runs sudo -n smartctl every 5 minutes",
+      "records": 288
+    },
+    {
+      "id": "ben-sudo-typo",
+      "attack": false,
+      "expected": [],
+      "technique": "Admin mistypes the sudo password once (near-miss for PRIV_001)",
+      "description": "One failed sudo password then success, 8 times in the day",
+      "records": 16
+    },
+    {
+      "id": "ben-syslog-cron",
+      "attack": false,
+      "expected": [],
+      "technique": "Routine cron and systemd activity",
+      "description": "cron.hourly, a php cron every 5 min, logrotate, timers",
+      "records": 362
+    },
+    {
+      "id": "ben-net-browsing",
+      "attack": false,
+      "expected": [],
+      "technique": "Workstation web traffic",
+      "description": "Outbound 443/80 flows from 10 workstations, heavier in office hours",
+      "records": 3909
+    },
+    {
+      "id": "ben-net-page-burst",
+      "attack": false,
+      "expected": [],
+      "technique": "Page loads that open many connections (near-miss for SCAN_001)",
+      "description": "Five bursts of 80-150 connections to 443 within a minute",
+      "records": 566
+    },
+    {
+      "id": "ben-net-healthchecks",
+      "attack": false,
+      "expected": [],
+      "technique": "Monitoring checks 30 service ports (near-miss for SCAN_001)",
+      "description": "10.0.0.5 checks 30 ports on the app server every minute for 2 hours",
+      "records": 3600
+    },
+    {
+      "id": "ben-net-backup",
+      "attack": false,
+      "expected": [],
+      "technique": "Hourly incremental backups",
+      "description": "10.0.0.60 sends 80-150 MB to the backup server every hour",
+      "records": 24
+    },
+    {
+      "id": "ben-net-git-push",
+      "attack": false,
+      "expected": [],
+      "technique": "Large git push (near-miss for EXFIL_001)",
+      "description": "A developer pushes 45 MB to GitHub from a workstation that normally sends small flows",
+      "records": 1
+    },
+    {
+      "id": "ben-dns-normal",
+      "attack": false,
+      "expected": [],
+      "technique": "Everyday DNS lookups",
+      "description": "Popular and internal domains from all clients",
+      "records": 7000
+    },
+    {
+      "id": "ben-dns-cdn",
+      "attack": false,
+      "expected": [],
+      "technique": "CDN and cloud hostnames with random-looking labels (near-miss for DNS_DGA / DNS_TUNNELING)",
+      "description": "CloudFront, Akamai, googlevideo, EC2 and UUID tenant names",
+      "records": 600
+    },
+    {
+      "id": "ben-dns-hash-lookups",
+      "attack": false,
+      "expected": [],
+      "technique": "Malware-hash reputation lookups over DNS (near-miss for DNS_TUNNELING)",
+      "description": "Mail server checks attachment MD5s against Team Cymru's hash registry",
+      "records": 30
+    }
+  ]
+}

@@ -129,6 +129,7 @@ class DetectionPipeline:
         score = self._login_detector.score(features)
         if score >= self._threshold:
             await self._create_alert({
+                "detector": "LOGIN_ANOMALY",
                 "event_cluster": json.dumps([event.to_dict()["timestamp"]]),
                 "severity": "high",
                 "narrative": (
@@ -145,9 +146,11 @@ class DetectionPipeline:
             return
         result = self._dns_classifier.classify(str(domain))
         if result.label != DNSLabel.NORMAL:
+            tunneling = result.label == DNSLabel.TUNNELING
             await self._create_alert({
+                "detector": "DNS_TUNNELING" if tunneling else "DNS_DGA",
                 "event_cluster": json.dumps([event.to_dict()["timestamp"]]),
-                "severity": "high" if result.label == DNSLabel.TUNNELING else "medium",
+                "severity": "high" if tunneling else "medium",
                 "narrative": (
                     f"Suspicious DNS query: {result.domain} "
                     f"classified as {result.label.value} "
