@@ -1,6 +1,6 @@
 """Tests for the rule engine executor."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from agent.parsers.base import NormalizedEvent, Severity
 from ml.rules.engine import RuleEngine
@@ -71,3 +71,35 @@ class TestRuleEngine:
         # Network events should be tracked but not trigger with few events
         engine.evaluate(_network_event())
         assert len(engine.recent_matches) == 0
+
+
+def _ssh_failed_at(ts: datetime, source_ip: str = "10.0.0.1") -> NormalizedEvent:
+    return NormalizedEvent(
+        timestamp=ts,
+        source="auth",
+        event_type="ssh_failed",
+        severity=Severity.MEDIUM,
+        raw_message=f"Failed password for admin from {source_ip}",
+        source_ip=source_ip,
+        dest_port=22,
+        metadata={"username": "admin"},
+    )
+
+
+class TestEventTimeWindows:
+    def test_failures_spread_over_hours_do_not_aggregate(self):
+        """Replayed or backlogged lines must be windowed by log time, not arrival time."""
+        engine = RuleEngine()
+        start = datetime(2026, 4, 9, 6, 0, 0)
+        matches = []
+        for i in range(30):  # one failure a minute for half an hour
+            matches.extend(engine.evaluate(_ssh_failed_at(start + timedelta(minutes=i))))
+        assert matches == []
+
+    def test_burst_inside_window_still_fires(self):
+        engine = RuleEngine()
+        start = datetime(2026, 4, 9, 6, 0, 0)
+        matches = []
+        for i in range(10):
+            matches.extend(engine.evaluate(_ssh_failed_at(start + timedelta(seconds=20 * i))))
+        assert len(matches) == 1

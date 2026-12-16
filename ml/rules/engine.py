@@ -32,7 +32,13 @@ class RuleMatch:
 
 
 class _EventWindow:
-    """Sliding time window of events grouped by a key."""
+    """Sliding time window of events grouped by a key.
+
+    Windows are measured in event time (the log timestamp), not in the
+    time the engine happened to see the event. Replaying a backlog, or a
+    tailer catching up after a restart, would otherwise squash hours of
+    log lines into one window.
+    """
 
     __slots__ = ("_events",)
 
@@ -40,13 +46,14 @@ class _EventWindow:
         self._events: list[tuple[float, NormalizedEvent]] = []
 
     def add(self, event: NormalizedEvent) -> None:
-        self._events.append((time.time(), event))
+        self._events.append((event.timestamp.timestamp(), event))
 
-    def get_in_window(self, window_seconds: int) -> list[NormalizedEvent]:
-        cutoff = time.time() - window_seconds
+    def get_in_window(self, window_seconds: int, now: float) -> list[NormalizedEvent]:
+        """Events with timestamps in ``[now - window_seconds, now]``."""
+        cutoff = now - window_seconds
         # Prune expired events
         self._events = [(t, e) for t, e in self._events if t >= cutoff]
-        return [e for _, e in self._events]
+        return [e for t, e in self._events if t <= now]
 
 
 class RuleEngine:
@@ -81,7 +88,9 @@ class RuleEngine:
             window = self._windows[rule.rule_id][group_key]
             window.add(event)
 
-            events_in_window = window.get_in_window(rule.window_seconds)
+            events_in_window = window.get_in_window(
+                rule.window_seconds, event.timestamp.timestamp()
+            )
             if len(events_in_window) >= rule.threshold:
                 match = RuleMatch(
                     rule=rule,
