@@ -175,3 +175,57 @@ class TestPrivEscRule:
         engine = RuleEngine()
         self._priv(engine, _sudo(self._T0, "eve", False))
         assert self._priv(engine, _sudo(self._T0 + timedelta(seconds=10), "dave", True)) == []
+
+
+def _flow(ts: datetime, source_ip: str, bytes_out: int) -> NormalizedEvent:
+    return NormalizedEvent(
+        timestamp=ts,
+        source="network",
+        event_type="flow",
+        severity=Severity.INFO,
+        raw_message=f"flow {source_ip} {bytes_out}",
+        source_ip=source_ip,
+        dest_port=443,
+        metadata={"bytes_out": bytes_out},
+    )
+
+
+class TestExfilRule:
+    _T0 = datetime(2026, 4, 9, 9, 0, 0)
+
+    def _exfil(self, engine: RuleEngine, event: NormalizedEvent) -> int:
+        return sum(1 for m in engine.evaluate(event) if m.rule.rule_id == "EXFIL_001")
+
+    def _baseline(self, engine: RuleEngine, ip: str, n: int = 40) -> None:
+        for i in range(n):
+            size = 40_000 + (i % 5) * 2_000
+            assert self._exfil(engine, _flow(self._T0 + timedelta(minutes=i), ip, size)) == 0
+
+    def test_ordinary_network_events_do_not_fire(self):
+        """Events without byte counts (e.g. SYNs) are not transfers."""
+        engine = RuleEngine()
+        for _ in range(10):
+            assert self._exfil(engine, _network_event("10.0.0.1", dest_port=80)) == 0
+
+    def test_large_flow_above_baseline_fires(self):
+        engine = RuleEngine()
+        self._baseline(engine, "10.0.0.5")
+        big = _flow(self._T0 + timedelta(hours=2), "10.0.0.5", 500_000_000)
+        assert self._exfil(engine, big) == 1
+
+    def test_normal_flow_after_baseline_does_not_fire(self):
+        engine = RuleEngine()
+        self._baseline(engine, "10.0.0.5")
+        assert self._exfil(engine, _flow(self._T0 + timedelta(hours=2), "10.0.0.5", 43_000)) == 0
+
+    def test_no_alert_without_baseline(self):
+        engine = RuleEngine()
+        self._baseline(engine, "10.0.0.5", n=10)
+        big = _flow(self._T0 + timedelta(hours=2), "10.0.0.5", 500_000_000)
+        assert self._exfil(engine, big) == 0
+
+    def test_baselines_are_per_host(self):
+        engine = RuleEngine()
+        self._baseline(engine, "10.0.0.5")
+        big = _flow(self._T0 + timedelta(hours=2), "10.0.0.6", 500_000_000)
+        assert self._exfil(engine, big) == 0

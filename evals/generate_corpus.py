@@ -356,8 +356,9 @@ def attacks(c: Corpus) -> None:
     c.net(c.at(0.67), sid, "10.0.0.108", "176.123.4.10", 443, bytes_out=2_100_000_000)
 
     sid = c.scenario("atk-exfil-chunked", attack=True, expected=["EXFIL_001"],
-                     technique="Exfiltration split into many normal-sized flows",
-                     description="Workstation 10.0.0.103 sends 600 x ~40 KB flows to one "
+                     technique="Exfiltration split into many medium-sized flows",
+                     description="Workstation 10.0.0.103 sends 600 x ~40 KB flows (its usual flows "
+                                 "are a few KB) to one "
                                  "external IP in 10 minutes")
     t = c.at(17.3)
     for _ in range(600):

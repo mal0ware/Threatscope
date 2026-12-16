@@ -167,8 +167,8 @@
       "expected": [
         "EXFIL_001"
       ],
-      "technique": "Exfiltration split into many normal-sized flows",
-      "description": "Workstation 10.0.0.103 sends 600 x ~40 KB flows to one external IP in 10 minutes",
+      "technique": "Exfiltration split into many medium-sized flows",
+      "description": "Workstation 10.0.0.103 sends 600 x ~40 KB flows (its usual flows are a few KB) to one external IP in 10 minutes",
       "records": 600
     },
     {
