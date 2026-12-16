@@ -19,7 +19,7 @@ class AuthLogParser(LogParser):
 
     Supports detection of:
     - Failed/successful SSH authentication
-    - sudo command execution
+    - sudo command execution and refused sudo attempts
     - Brute-force threshold violations
     - Invalid user enumeration attempts
     """
@@ -34,7 +34,19 @@ class AuthLogParser(LogParser):
         _SSHD_RE + r"Invalid user (\S+) from ([\d.]+) port (\d+)"
     )
     _SUDO_CMD = re.compile(
-        rf"{_TIMESTAMP_RE}\s+{_HOST_RE}\s+sudo:\s+(\S+)\s+:.*COMMAND=(.*)"
+        rf"{_TIMESTAMP_RE}\s+{_HOST_RE}\s+sudo(?:\[\d+\])?:\s+(\S+)\s+:.*COMMAND=(.*)"
+    )
+    # sudo's own summary of a refused attempt. These lines also carry
+    # COMMAND=, so they must be matched before _SUDO_CMD.
+    _SUDO_REFUSED = re.compile(
+        rf"{_TIMESTAMP_RE}\s+{_HOST_RE}\s+sudo(?:\[\d+\])?:\s+(\S+)\s+:\s+"
+        r"(\d+ incorrect password attempts?|user NOT in sudoers)"
+        r"(?:.*COMMAND=(.*))?"
+    )
+    # One PAM line per mistyped sudo password.
+    _SUDO_PAM_FAILURE = re.compile(
+        rf"{_TIMESTAMP_RE}\s+{_HOST_RE}\s+sudo(?:\[\d+\])?:\s+"
+        r"pam_unix\(sudo:auth\): authentication failure;(.*)"
     )
     _SSH_MAX_AUTH = re.compile(
         _SSHD_RE
@@ -81,6 +93,32 @@ class AuthLogParser(LogParser):
                 source_ip=m.group(3),
                 dest_port=22,
                 metadata={"username": m.group(2), "port": int(m.group(4))},
+            )
+
+        if m := self._SUDO_REFUSED.search(line):
+            reason = "not_in_sudoers" if "NOT in sudoers" in m.group(3) else "bad_password"
+            metadata: dict[str, object] = {"username": m.group(2), "reason": reason}
+            if m.group(4):
+                metadata["command"] = m.group(4).strip()
+            return NormalizedEvent(
+                timestamp=self._parse_timestamp(m.group(1)),
+                source="auth",
+                event_type="sudo_failed",
+                severity=Severity.MEDIUM,
+                raw_message=line.strip(),
+                metadata=metadata,
+            )
+
+        if m := self._SUDO_PAM_FAILURE.search(line):
+            fields = dict(re.findall(r"(\w+)=(\S*)", m.group(2)))
+            user = fields.get("ruser") or fields.get("logname") or fields.get("user") or "unknown"
+            return NormalizedEvent(
+                timestamp=self._parse_timestamp(m.group(1)),
+                source="auth",
+                event_type="sudo_failed",
+                severity=Severity.MEDIUM,
+                raw_message=line.strip(),
+                metadata={"username": user, "reason": "bad_password"},
             )
 
         if m := self._SUDO_CMD.search(line):

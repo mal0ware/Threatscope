@@ -122,3 +122,52 @@ class TestEdgeCases:
         event = parser.parse_line(_SSH_FAILED)
         with pytest.raises(AttributeError):
             event.severity = Severity.CRITICAL
+
+
+class TestSudoFailures:
+    def test_pam_failure_is_sudo_failed(self, parser):
+        line = (
+            "Apr  9 14:22:01 server sudo: pam_unix(sudo:auth): authentication failure; "
+            "logname=dave uid=1004 euid=0 tty=/dev/pts/3 ruser=dave rhost=  user=dave"
+        )
+        event = parser.parse_line(line)
+
+        assert event is not None
+        assert event.event_type == "sudo_failed"
+        assert event.metadata["username"] == "dave"
+
+    def test_incorrect_password_summary_is_not_a_success(self, parser):
+        """This line contains COMMAND= but sudo refused it."""
+        line = (
+            "Apr  9 14:22:01 server sudo:     dave : 3 incorrect password attempts ; "
+            "TTY=pts/3 ; PWD=/home/dave ; USER=root ; COMMAND=/bin/bash"
+        )
+        event = parser.parse_line(line)
+
+        assert event is not None
+        assert event.event_type == "sudo_failed"
+        assert event.metadata["username"] == "dave"
+        assert event.metadata["reason"] == "bad_password"
+        assert event.metadata["command"] == "/bin/bash"
+
+    def test_not_in_sudoers(self, parser):
+        line = (
+            "Apr  9 14:22:01 server sudo: www-data : user NOT in sudoers ; TTY=unknown ; "
+            "PWD=/var/www ; USER=root ; COMMAND=/bin/sh"
+        )
+        event = parser.parse_line(line)
+
+        assert event is not None
+        assert event.event_type == "sudo_failed"
+        assert event.metadata["reason"] == "not_in_sudoers"
+
+    def test_sudo_with_pid_tag(self, parser):
+        line = (
+            "Apr  9 14:22:01 server sudo[4321]:    admin : TTY=pts/0 ; PWD=/root ; "
+            "USER=root ; COMMAND=/usr/bin/id"
+        )
+        event = parser.parse_line(line)
+
+        assert event is not None
+        assert event.event_type == "sudo_command"
+        assert event.metadata["username"] == "admin"

@@ -91,7 +91,7 @@ class RuleEngine:
             events_in_window = window.get_in_window(
                 rule.window_seconds, event.timestamp.timestamp()
             )
-            if self._is_triggered(rule, events_in_window):
+            if self._is_triggered(rule, event, events_in_window):
                 match = RuleMatch(
                     rule=rule,
                     matched_events=tuple(events_in_window),
@@ -130,8 +130,17 @@ class RuleEngine:
         }
 
     @staticmethod
-    def _is_triggered(rule: DetectionRule, events: list[NormalizedEvent]) -> bool:
+    def _is_triggered(
+        rule: DetectionRule, event: NormalizedEvent, events: list[NormalizedEvent]
+    ) -> bool:
         """Apply the rule's threshold to the events currently in its window."""
+        if rule.rule_id == "PRIV_001":
+            # A sudo success that follows at least `threshold` failures by the
+            # same user inside the window. A success on its own is routine.
+            if event.event_type != "sudo_command":
+                return False
+            failures = sum(1 for e in events if e.event_type == "sudo_failed")
+            return failures >= rule.threshold
         if rule.rule_id == "SCAN_001":
             # The rule counts distinct destination ports, not connections:
             # a browser opening 100 connections to :443 is not a port scan.
@@ -146,7 +155,7 @@ class RuleEngine:
         if rule_id == "BRUTE_001":
             return event.event_type in ("ssh_failed", "ssh_brute_force")
         if rule_id == "PRIV_001":
-            return event.event_type == "sudo_command"
+            return event.event_type in ("sudo_command", "sudo_failed")
         if rule_id == "SCAN_001":
             return event.source == "network"
         if rule_id == "EXFIL_001":

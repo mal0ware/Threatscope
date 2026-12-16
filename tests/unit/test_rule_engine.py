@@ -129,3 +129,49 @@ class TestPortScanRule:
             for port in range(1, 40):
                 matches.extend(engine.evaluate(_network_event("10.0.0.5", dest_port=port)))
         assert [m for m in matches if m.rule.rule_id == "SCAN_001"] == []
+
+
+def _sudo(ts: datetime, user: str, ok: bool) -> NormalizedEvent:
+    return NormalizedEvent(
+        timestamp=ts,
+        source="auth",
+        event_type="sudo_command" if ok else "sudo_failed",
+        severity=Severity.LOW,
+        raw_message=f"sudo {'ok' if ok else 'failed'} for {user}",
+        metadata={"username": user},
+    )
+
+
+class TestPrivEscRule:
+    _T0 = datetime(2026, 4, 9, 12, 0, 0)
+
+    def _priv(self, engine: RuleEngine, event: NormalizedEvent) -> list[str]:
+        return [m.group_key for m in engine.evaluate(event) if m.rule.rule_id == "PRIV_001"]
+
+    def test_plain_sudo_success_does_not_fire(self):
+        engine = RuleEngine()
+        fired = []
+        for i in range(20):
+            fired += self._priv(engine, _sudo(self._T0 + timedelta(minutes=i), "admin", True))
+        assert fired == []
+
+    def test_failure_then_success_fires(self):
+        engine = RuleEngine()
+        assert self._priv(engine, _sudo(self._T0, "dave", False)) == []
+        assert self._priv(engine, _sudo(self._T0 + timedelta(seconds=30), "dave", True)) == [
+            "dave"
+        ]
+
+    def test_failure_alone_does_not_fire(self):
+        engine = RuleEngine()
+        assert self._priv(engine, _sudo(self._T0, "dave", False)) == []
+
+    def test_success_after_window_does_not_fire(self):
+        engine = RuleEngine()
+        self._priv(engine, _sudo(self._T0, "dave", False))
+        assert self._priv(engine, _sudo(self._T0 + timedelta(minutes=5), "dave", True)) == []
+
+    def test_failure_by_other_user_does_not_count(self):
+        engine = RuleEngine()
+        self._priv(engine, _sudo(self._T0, "eve", False))
+        assert self._priv(engine, _sudo(self._T0 + timedelta(seconds=10), "dave", True)) == []
