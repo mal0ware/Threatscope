@@ -137,18 +137,29 @@ class FileTailer:
             await self._read_source(state, parser)
 
     async def _read_source(self, state: _TailState, parser: LogParser) -> None:
-        """Read new lines from a single log file and publish parsed events."""
+        """Read new lines from a single log file and publish parsed events.
+
+        Only whole lines are consumed: a line the logger is still writing
+        stays for the next pass. A file shorter than the last position was
+        truncated in place (logrotate ``copytruncate``), so it is read again
+        from the start.
+        """
         try:
-            with open(state.path, encoding="utf-8", errors="replace") as f:
+            with open(state.path, "rb") as f:
+                if os.fstat(f.fileno()).st_size < state.offset:
+                    logger.info("Log truncation detected for %s", state.path)
+                    state.offset = 0
                 f.seek(state.offset)
-                for line in f:
-                    line = line.strip()
+                for raw in f:
+                    if not raw.endswith(b"\n"):
+                        break
+                    state.offset += len(raw)
+                    line = raw.decode("utf-8", errors="replace").strip()
                     if not line:
                         continue
                     event = parser.parse_line(line)
                     if event is not None:
                         await self._event_bus.publish(event)
-                state.offset = f.tell()
         except FileNotFoundError:
             logger.debug("File %s not found, will retry", state.path)
         except PermissionError:
