@@ -215,3 +215,16 @@ async def test_stats_heatmap(client):
     data = resp.json()
     assert data["period_days"] == 7
     assert "buckets" in data
+
+
+@pytest.mark.asyncio
+async def test_search_start_accepts_a_space_between_date_and_time(client, app):
+    with app.state.db.connect() as conn:
+        conn.execute(
+            "INSERT INTO events (timestamp, source, event_type, severity, raw_message) "
+            "VALUES ('2026-01-02T09:00:00', 'auth', 'ssh_failed_login', 'low', 'x')"
+        )
+    resp = await client.get("/api/v1/events/search", params={"start": "2026-01-02 12:00:00"})
+    assert resp.json()["total"] == 0
+    resp = await client.get("/api/v1/events/search", params={"end": "2026-01-02 12:00:00"})
+    assert resp.json()["total"] == 1
