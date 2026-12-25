@@ -75,7 +75,7 @@ class EventPersister:
 
     async def start(self) -> None:
         """Subscribe to the event bus and persist events until stopped."""
-        queue = await self._event_bus.subscribe(_SUBSCRIBER_ID)
+        queue = await self._event_bus.subscribe(_SUBSCRIBER_ID, lossless=True)
         self._running = True
         self._ready.set()
         logger.info("Event persister started")

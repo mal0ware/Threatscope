@@ -73,7 +73,7 @@ class DetectionPipeline:
 
     async def start(self) -> None:
         """Subscribe to event bus and process events until stopped."""
-        queue = await self._event_bus.subscribe("ml-pipeline")
+        queue = await self._event_bus.subscribe("ml-pipeline", lossless=True)
         self._running = True
         self._ready.set()
         logger.info("Detection pipeline started")
