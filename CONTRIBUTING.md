@@ -33,7 +33,7 @@ The frontend dev server proxies to the API at `http://127.0.0.1:8000`.
 | [scripts/](scripts/) | Demo data generator and other one-shot utilities |
 | [.github/workflows/](.github/workflows/) | CI and release pipelines |
 
-For deeper architectural context, see the main [README](README.md) and [prd-threatscope.md](prd-threatscope.md).
+For deeper architectural context, see the main [README](README.md).
 
 ## Branch and commit conventions
 
@@ -66,7 +66,7 @@ For deeper architectural context, see the main [README](README.md) and [prd-thre
 - New API endpoints need at least one test in [tests/integration/](tests/integration/).
 - New detectors (ML or rule-based) need unit tests covering: trigger threshold, no-trigger baseline, edge cases (empty input, single event, malformed input).
 - Security-relevant changes (auth, rate limiting, input validation) need a test in [tests/security/](tests/security/).
-- Don't mock the SQLite layer in integration tests — use the in-memory fixtures in [tests/conftest.py](tests/conftest.py).
+- Don't mock the SQLite layer in integration tests — use a real temporary database, as the `tmp_db` fixture in [tests/security/conftest.py](tests/security/conftest.py) does.
 
 ## Pull requests
 
