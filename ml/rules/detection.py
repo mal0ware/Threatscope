@@ -61,6 +61,15 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         threshold=50,
     ),
     DetectionRule(
+        rule_id="WEB_001",
+        name="Secret File Probe",
+        condition="request for /.env or /.git/config",
+        severity=RuleSeverity.HIGH,
+        response="flag + check the file is not served",
+        window_seconds=600,
+        threshold=1,
+    ),
+    DetectionRule(
         rule_id="EXFIL_001",
         name="Data Exfiltration Indicator",
         condition="outbound_bytes > 3 stddev above baseline for host",

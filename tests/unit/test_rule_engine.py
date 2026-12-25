@@ -1,7 +1,9 @@
 """Tests for the rule engine executor."""
 
 from datetime import datetime, timedelta
+from pathlib import Path
 
+from agent.parsers import parser_for_path
 from agent.parsers.base import NormalizedEvent, Severity
 from ml.rules.engine import RuleEngine
 
@@ -406,3 +408,29 @@ class TestPrivEscOrdering:
         fired = [m for m in engine.evaluate(_sudo(t0, "dave", True))
                  if m.rule.rule_id == "PRIV_001"]
         assert fired == []
+
+
+class TestSecretFileRule:
+    """Whole made-up access logs, read with the parser the file name picks."""
+
+    def _fired(self, lines: list[str]) -> list[str]:
+        parser, engine = parser_for_path(Path("access.log")), RuleEngine()
+        events = [parser.parse_line(line) for line in lines]
+        assert None not in events
+        return [m.group_key for e in events
+                for m in engine.evaluate(e) if m.rule.rule_id == "WEB_001"]
+
+    def _log(self, paths: list[str], ip: str = "203.0.113.9") -> list[str]:
+        return [f'{ip} - - [25/Dec/2026:12:00:{i:02d} +0000] "GET {path} HTTP/1.1" 404 153 '
+                f'"-" "curl/8.0"' for i, path in enumerate(paths)]
+
+    def test_a_probe_for_secret_files_fires_once_per_address(self):
+        log = self._log(["/.env", "/app/.env.local", "/.git/config"])
+        log += self._log(["/%2Eenv"], ip="198.51.100.7")
+        assert self._fired(log) == ["203.0.113.9", "198.51.100.7"]
+
+    def test_an_ordinary_day_does_not_fire(self):
+        log = self._log(["/", "/favicon.ico", "/environment", "/docs/env.html",
+                         "/search?q=/.env", "/repo.git/info/refs", "/.well-known/security.txt",
+                         "/blog/dot-env-files", "/.github/workflows"])
+        assert self._fired(log) == []

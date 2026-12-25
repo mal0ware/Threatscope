@@ -103,6 +103,7 @@ A watchdog-based collector tails the log files in real time and detects log rota
 | `BRUTE_001` | 10 or more SSH password failures from the same IP within 5 minutes | High |
 | `PRIV_001` | A sudo success that follows a sudo failure by the same user within 2 minutes | Critical |
 | `SCAN_001` | 50 or more distinct destination ports from the same IP within 1 minute | Medium |
+| `WEB_001` | A request for `/.env` (or a variant such as `/.env.local`) or `/.git/config`. One alert per address per 10 minutes | High |
 | `EXFIL_001` | A flow whose outbound bytes are more than 3 robust standard deviations (median and MAD of log bytes) above the sending host's own history, and at least 10 times that host's median flow. Needs 30 earlier flows from the host; flows that fire are not added to its history. At most one alert per host per 10 minutes, and 30 flagged flows in a row become the host's new baseline | High |
 
 Rules use sliding windows grouped per key (source IP or username), and a rule's window resets after it fires. Windows are measured on the log timestamps, so replaying a backlog gives the same alerts as reading the lines live. They also tolerate lines that arrive out of order, and one line with a badly skewed clock cannot clear a window's history. Syslog timestamps carry no year: next year, this year and last year are tried, and the latest one no more than a day ahead of now wins, so lines on either side of New Year land in the right year. Windows idle for an hour and host baselines idle for a day are dropped.
@@ -221,10 +222,11 @@ By default the server tails these files and skips any that don't exist:
 | Path | Parser | Events produced |
 |------|--------|-----------------|
 | `/var/log/auth.log` | Auth | `ssh_failed`, `ssh_success`, `ssh_invalid_user`, `sudo_command`, `sudo_failed`, `ssh_brute_force` |
+| `/var/log/nginx/access.log` (add it to the list) | Web access | `http_request` |
 | `/var/log/syslog` | Syslog | `syslog_<process>` with keyword-inferred severity |
 | `/var/log/dnsmasq.log` | DNS | `dns_query` with domain, record type, and client IP |
 
-To change the list, set `THREATSCOPE_LOG_SOURCES` to comma-separated paths. Each file's parser is picked from its name: names containing `auth`/`secure` go to the auth parser, `dns` to the dnsmasq parser, and anything else to the syslog parser.
+To change the list, set `THREATSCOPE_LOG_SOURCES` to comma-separated paths. Each file's parser is picked from its name: names containing `auth`/`secure` go to the auth parser, `dns` to the dnsmasq parser, `access` to the web access log parser, and anything else to the syslog parser.
 
 ```bash
 export THREATSCOPE_LOG_SOURCES="/var/log/secure,/var/log/dnsmasq.log"

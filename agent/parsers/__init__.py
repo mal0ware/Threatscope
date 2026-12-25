@@ -2,12 +2,14 @@
 
 from pathlib import Path
 
+from agent.parsers.access import AccessLogParser
 from agent.parsers.auth import AuthLogParser
 from agent.parsers.base import LogParser, NormalizedEvent
 from agent.parsers.dns import DNSLogParser
 from agent.parsers.syslog import SyslogParser
 
 __all__ = [
+    "AccessLogParser",
     "AuthLogParser",
     "DNSLogParser",
     "LogParser",
@@ -22,6 +24,7 @@ def parser_for_path(path: Path) -> LogParser:
 
     - ``auth`` / ``secure`` (Debian auth.log, RHEL secure) -> AuthLogParser
     - ``dns`` (dnsmasq.log, dns.log)                       -> DNSLogParser
+    - ``access`` (nginx and Apache access.log)             -> AccessLogParser
     - anything else                                        -> SyslogParser
     """
     name = path.name.lower()
@@ -29,4 +32,6 @@ def parser_for_path(path: Path) -> LogParser:
         return AuthLogParser()
     if "dns" in name:
         return DNSLogParser()
+    if "access" in name:
+        return AccessLogParser()
     return SyslogParser()
