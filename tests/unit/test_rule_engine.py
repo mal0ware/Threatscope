@@ -427,7 +427,7 @@ class TestUsernameGuessingRule:
     def test_a_normal_day_does_not_fire(self):
         # One person mistyping their own password, and others on other addresses.
         log = [f"Apr  9 12:00:0{i} host sshd[1]: Failed password for sam "
-               f"from 198.51.100.4 port 4000{i} ssh2" for i in range(6)]
+               f"from 198.51.100.4 port 4000{i} ssh2" for i in range(9)]
         log += [f"Apr  9 12:01:0{i} host sshd[1]: Failed password for {name} "
                 f"from 198.51.100.{20 + i} port 4100{i} ssh2"
                 for i, name in enumerate(["ana", "ben", "cho", "dev", "eli"])]
