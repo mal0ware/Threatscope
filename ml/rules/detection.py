@@ -43,6 +43,16 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         threshold=10,
     ),
     DetectionRule(
+        rule_id="USER_001",
+        name="Username Guessing",
+        condition="unique usernames in failed SSH logins from same source_ip",
+        severity=RuleSeverity.HIGH,
+        response="flag + auto-block suggestion",
+        window_seconds=300,
+        # A shared office address can show six staff names in five minutes.
+        threshold=8,
+    ),
+    DetectionRule(
         rule_id="PRIV_001",
         name="Privilege Escalation Attempt",
         condition="sudo failure followed by sudo success from same user",

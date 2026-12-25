@@ -356,6 +356,10 @@ class RuleEngine:
                 and event_seconds(e.timestamp) <= succeeded_at
             )
             return failures >= rule.threshold
+        if rule.rule_id == "USER_001":
+            # Distinct names, so one person retrying their own never counts.
+            names = {e.metadata.get("username") for e in events}
+            return len(names - {None, ""}) >= rule.threshold
         if rule.rule_id == "SCAN_001":
             # The rule counts distinct destination ports, not connections:
             # a browser opening 100 connections to :443 is not a port scan.
@@ -369,6 +373,8 @@ class RuleEngine:
         rule_id = rule.rule_id
         if rule_id == "BRUTE_001":
             return event.event_type in ("ssh_failed", "ssh_brute_force")
+        if rule_id == "USER_001":
+            return event.event_type in ("ssh_failed", "ssh_invalid_user", "ssh_brute_force")
         if rule_id == "PRIV_001":
             return event.event_type in ("sudo_command", "sudo_failed")
         if rule_id == "SCAN_001":
@@ -386,7 +392,7 @@ class RuleEngine:
     def _get_group_key(event: NormalizedEvent, rule: DetectionRule) -> str:
         """Determine the grouping key for a rule (e.g., source IP, username)."""
         rule_id = rule.rule_id
-        if rule_id in ("BRUTE_001", "SCAN_001", "EXFIL_001"):
+        if rule_id in ("BRUTE_001", "USER_001", "SCAN_001", "EXFIL_001"):
             return event.source_ip or "unknown"
         if rule_id == "PRIV_001":
             return str(event.metadata.get("username", "unknown"))

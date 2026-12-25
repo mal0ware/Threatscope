@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta
 
+from agent.parsers.auth import AuthLogParser
 from agent.parsers.base import NormalizedEvent, Severity
 from ml.rules.engine import RuleEngine
 
@@ -372,10 +373,10 @@ class TestIdleEviction:
         t0 = datetime(2026, 4, 9, 6, 0, 0)
         for i in range(100):
             engine.evaluate(_ssh_failed_at(t0, f"10.1.0.{i}"))
-        assert engine.tracked_windows == 100
+        assert engine.tracked_windows == 200  # BRUTE_001 and USER_001 each
         clock.now += 2 * 3600
         engine.evaluate(_ssh_failed_at(t0 + timedelta(hours=2), "10.2.0.1"))
-        assert engine.tracked_windows == 1
+        assert engine.tracked_windows == 2
 
     def test_recent_windows_survive_a_sweep(self):
         clock = _FakeClock()
@@ -384,7 +385,7 @@ class TestIdleEviction:
         engine.evaluate(_ssh_failed_at(t0, "10.1.0.1"))
         clock.now += 120
         engine.evaluate(_ssh_failed_at(t0 + timedelta(minutes=2), "10.1.0.2"))
-        assert engine.tracked_windows == 2
+        assert engine.tracked_windows == 4
 
     def test_idle_baselines_are_dropped(self):
         clock = _FakeClock()
@@ -406,3 +407,30 @@ class TestPrivEscOrdering:
         fired = [m for m in engine.evaluate(_sudo(t0, "dave", True))
                  if m.rule.rule_id == "PRIV_001"]
         assert fired == []
+
+
+class TestUsernameGuessingRule:
+    """Whole made-up auth logs, read with the real parser."""
+
+    def _fired(self, lines: list[str]) -> list[str]:
+        parser, engine = AuthLogParser(), RuleEngine()
+        events = [parser.parse_line(line) for line in lines]
+        return [m.group_key for e in events if e is not None
+                for m in engine.evaluate(e) if m.rule.rule_id == "USER_001"]
+
+    def test_one_address_trying_many_names_fires(self):
+        names = ["root", "admin", "test", "oracle", "postgres", "git", "ftp", "guest"]
+        log = [f"Apr  9 12:00:0{i} host sshd[1]: Failed password for invalid user {name} "
+               f"from 203.0.113.9 port 4000{i} ssh2" for i, name in enumerate(names)]
+        assert self._fired(log) == ["203.0.113.9"]
+
+    def test_a_normal_day_does_not_fire(self):
+        # One person mistyping their own password, and others on other addresses.
+        log = [f"Apr  9 12:00:0{i} host sshd[1]: Failed password for sam "
+               f"from 198.51.100.4 port 4000{i} ssh2" for i in range(6)]
+        log += [f"Apr  9 12:01:0{i} host sshd[1]: Failed password for {name} "
+                f"from 198.51.100.{20 + i} port 4100{i} ssh2"
+                for i, name in enumerate(["ana", "ben", "cho", "dev", "eli"])]
+        log.append("Apr  9 12:02:00 host sshd[1]: Accepted password for sam "
+                   "from 198.51.100.4 port 40009 ssh2")
+        assert self._fired(log) == []
