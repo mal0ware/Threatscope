@@ -3,6 +3,18 @@
 All notable changes to Threatscope are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- The log tailer waits for a whole line before parsing it, and reads a file again from the start after it is truncated in place.
+- An SSE client that disconnects is removed from the event bus.
+- Event search accepts `start` and `end` written with a space between date and time.
+- A future-stamped flow can no longer silence `EXFIL_001` for a host. IPv6 and keyboard-interactive failures in auth.log are parsed, and yearless syslog timestamps survive New Year.
+
+### Added
+- A labelled evaluation corpus and scorecard, run in CI.
+- A per-host outbound baseline for `EXFIL_001`, and `PRIV_001` for a sudo failure followed by a success.
+
 ## [0.1.0] — 2026-07-19
 
 First tagged release: single-node mini-SIEM with live ingestion,

@@ -11,6 +11,8 @@ ThreatScope is a real-time threat intelligence platform. It ingests system logs,
 
 It is meant for setups that need more than raw log files but can't justify enterprise SIEM pricing. Everything runs offline, with no external services or API keys required.
 
+State of this repo (2026-12-24): version 0.1.0 is tagged and `main` has fixes since. CI is green on `main`. It is a single-node, single-user tool; the open issues list what is missing.
+
 ## Screenshots
 
 Captured from a live run in demo mode (`make demo`) with real log lines tailed in. The alerts shown were raised by the rule engine and DNS classifier during the run, not seeded.
