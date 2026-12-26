@@ -25,13 +25,15 @@ class EventBus:
     """Publish-subscribe event bus with bounded ring buffer.
 
     Thread-safe for single-threaded asyncio usage. Each subscriber gets
-    its own bounded queue — slow consumers drop oldest events rather than
-    blocking producers.
+    its own bounded queue. A live viewer that falls behind drops its oldest
+    events; a lossless subscriber (the saver, the detector) makes the
+    producer wait instead.
     """
 
     def __init__(self, buffer_size: int = _DEFAULT_BUFFER_SIZE) -> None:
         self._buffer: deque[NormalizedEvent] = deque(maxlen=buffer_size)
         self._subscribers: dict[str, asyncio.Queue[NormalizedEvent]] = {}
+        self._lossless: set[str] = set()
         self._lock = asyncio.Lock()
 
     @property
@@ -46,7 +48,14 @@ class EventBus:
         """Publish an event to all subscribers and the ring buffer."""
         self._buffer.append(event)
 
-        for _sub_id, queue in self._subscribers.items():
+        for sub_id, queue in list(self._subscribers.items()):
+            if sub_id in self._lossless and queue.full():
+                try:
+                    # Wait for room; the limit keeps a dead reader from stopping intake.
+                    await asyncio.wait_for(queue.put(event), 5)
+                except TimeoutError:
+                    logger.error("Subscriber %s is stuck; an event was lost", sub_id)
+                continue
             try:
                 queue.put_nowait(event)
             except asyncio.QueueFull:
@@ -58,7 +67,10 @@ class EventBus:
                     pass
 
     async def subscribe(
-        self, subscriber_id: str, maxsize: int = _DEFAULT_SUBSCRIBER_MAXSIZE
+        self,
+        subscriber_id: str,
+        maxsize: int = _DEFAULT_SUBSCRIBER_MAXSIZE,
+        lossless: bool = False,
     ) -> asyncio.Queue[NormalizedEvent]:
         """Register a subscriber and return its dedicated event queue."""
         async with self._lock:
@@ -66,6 +78,7 @@ class EventBus:
                 logger.warning("Subscriber %s already registered, replacing", subscriber_id)
             queue: asyncio.Queue[NormalizedEvent] = asyncio.Queue(maxsize=maxsize)
             self._subscribers[subscriber_id] = queue
+            (self._lossless.add if lossless else self._lossless.discard)(subscriber_id)
             logger.info("Subscriber %s registered", subscriber_id)
             return queue
 
@@ -73,6 +86,7 @@ class EventBus:
         """Remove a subscriber."""
         async with self._lock:
             self._subscribers.pop(subscriber_id, None)
+            self._lossless.discard(subscriber_id)
             logger.info("Subscriber %s unregistered", subscriber_id)
 
     def get_recent(self, count: int = 100) -> list[NormalizedEvent]:

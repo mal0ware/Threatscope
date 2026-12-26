@@ -16,7 +16,7 @@ _SCHEMA = """\
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     timestamp TEXT NOT NULL,
-    source TEXT NOT NULL CHECK(source IN ('auth', 'syslog', 'network', 'dns')),
+    source TEXT NOT NULL CHECK(source IN ('auth', 'syslog', 'network', 'dns', 'web')),
     event_type TEXT NOT NULL,
     severity TEXT NOT NULL CHECK(severity IN ('info', 'low', 'medium', 'high', 'critical')),
     source_ip TEXT,
@@ -92,9 +92,33 @@ class DatabaseManager:
         """Create database file, apply schema, and configure pragmas."""
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
+            self._allow_web_source(conn)
             conn.executescript(_SCHEMA)
             self._sync_fts_index(conn)
         logger.info("Database initialized at %s", self._db_path)
+
+    @staticmethod
+    def _allow_web_source(conn: sqlite3.Connection) -> None:
+        """Older databases refuse ``source = 'web'``. SQLite can't alter a CHECK,
+        so the events table is copied into a new one, all in one transaction."""
+        row = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'events'"
+        ).fetchone()
+        if row is None or "'web'" in row["sql"]:
+            return
+        logger.info("Updating the events table to accept web events")
+        # Triggers and indexes keep their names through a rename: drop them so
+        # the schema makes them again on the new table.
+        drop = "".join(f"DROP TRIGGER IF EXISTS events_fts_{t};" for t in ("ai", "ad", "au"))
+        drop += "".join(
+            f"DROP INDEX IF EXISTS idx_events_{c};"
+            for c in ("timestamp", "severity", "source_ip", "source", "event_type")
+        )
+        conn.executescript(
+            f"BEGIN; {drop} ALTER TABLE events RENAME TO events_old; {_SCHEMA}"  # noqa: S608 - constants
+            "INSERT INTO events SELECT * FROM events_old; DROP TABLE events_old;"
+            "INSERT INTO events_fts(events_fts) VALUES ('rebuild'); COMMIT;"
+        )
 
     @staticmethod
     def _sync_fts_index(conn: sqlite3.Connection) -> None:

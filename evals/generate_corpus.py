@@ -47,6 +47,7 @@ SCENARIOS_FILE = "scenarios.json"
 # DNS_* and LOGIN_ANOMALY are the pipeline's model-based detectors.
 DETECTORS = (
     "BRUTE_001",
+    "USER_001",
     "PRIV_001",
     "SCAN_001",
     "EXFIL_001",
@@ -207,7 +208,7 @@ def attacks(c: Corpus) -> None:
     rng = c.rng
 
     # --- credential attacks (BRUTE_001) ------------------------------------
-    sid = c.scenario("atk-brute-fast", attack=True, expected=["BRUTE_001"],
+    sid = c.scenario("atk-brute-fast", attack=True, expected=["BRUTE_001", "USER_001"],
                      technique="SSH brute force",
                      description="40 password guesses from one external IP in about 90s")
     ip, t = "185.220.101.34", c.at(3.2)
@@ -224,7 +225,7 @@ def attacks(c: Corpus) -> None:
         c.failed(t, sid, "root", ip)
     c.accepted(c.jitter(t, 2, 4), sid, "root", ip, method="password")
 
-    sid = c.scenario("atk-spray-single-ip", attack=True, expected=["BRUTE_001"],
+    sid = c.scenario("atk-spray-single-ip", attack=True, expected=["BRUTE_001", "USER_001"],
                      technique="Password spraying from one IP",
                      description="One password tried against 16 accounts in about 4 minutes")
     ip, t = "45.155.205.99", c.at(14.1)
@@ -232,7 +233,7 @@ def attacks(c: Corpus) -> None:
         t = c.jitter(t, 8, 22)
         c.failed(t, sid, user, ip)
 
-    sid = c.scenario("atk-brute-ipv6", attack=True, expected=["BRUTE_001"],
+    sid = c.scenario("atk-brute-ipv6", attack=True, expected=["BRUTE_001", "USER_001"],
                      technique="SSH brute force over IPv6",
                      description="30 guesses from one IPv6 address in about 2 minutes")
     ip, t = "2a03:b0c0:3:d0::1b4f:6001", c.at(5.4)
@@ -240,7 +241,7 @@ def attacks(c: Corpus) -> None:
         t = c.jitter(t, 2, 5)
         c.failed(t, sid, rng.choice(GUESSED_USERS), ip)
 
-    sid = c.scenario("atk-brute-kbd-interactive", attack=True, expected=["BRUTE_001"],
+    sid = c.scenario("atk-brute-kbd-interactive", attack=True, expected=["BRUTE_001", "USER_001"],
                      technique="SSH brute force via PAM keyboard-interactive",
                      description="30 guesses logged as 'Failed keyboard-interactive/pam'")
     ip, t = "77.90.185.14", c.at(19.3)

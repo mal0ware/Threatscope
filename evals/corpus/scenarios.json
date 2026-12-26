@@ -5,7 +5,8 @@
       "id": "atk-brute-fast",
       "attack": true,
       "expected": [
-        "BRUTE_001"
+        "BRUTE_001",
+        "USER_001"
       ],
       "technique": "SSH brute force",
       "description": "40 password guesses from one external IP in about 90s",
@@ -25,7 +26,8 @@
       "id": "atk-spray-single-ip",
       "attack": true,
       "expected": [
-        "BRUTE_001"
+        "BRUTE_001",
+        "USER_001"
       ],
       "technique": "Password spraying from one IP",
       "description": "One password tried against 16 accounts in about 4 minutes",
@@ -35,7 +37,8 @@
       "id": "atk-brute-ipv6",
       "attack": true,
       "expected": [
-        "BRUTE_001"
+        "BRUTE_001",
+        "USER_001"
       ],
       "technique": "SSH brute force over IPv6",
       "description": "30 guesses from one IPv6 address in about 2 minutes",
@@ -45,7 +48,8 @@
       "id": "atk-brute-kbd-interactive",
       "attack": true,
       "expected": [
-        "BRUTE_001"
+        "BRUTE_001",
+        "USER_001"
       ],
       "technique": "SSH brute force via PAM keyboard-interactive",
       "description": "30 guesses logged as 'Failed keyboard-interactive/pam'",

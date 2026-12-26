@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api/v1/events", tags=["events"])
 
 _EVENT_ID_RE = re.compile(r"^[0-9]{1,20}$")
 _SEVERITY_ALLOWED = frozenset({"info", "low", "medium", "high", "critical"})
-_SOURCE_ALLOWED = frozenset({"auth", "syslog", "network", "dns"})
+_SOURCE_ALLOWED = frozenset({"auth", "syslog", "network", "dns", "web"})
 _SORT_ALLOWED = frozenset({"timestamp", "severity", "source"})
 _MAX_LIMIT = 500
 

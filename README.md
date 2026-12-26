@@ -103,8 +103,10 @@ A watchdog-based collector tails the log files in real time and detects log rota
 | Rule | Trigger condition | Severity |
 |------|-------------------|----------|
 | `BRUTE_001` | 10 or more SSH password failures from the same IP within 5 minutes | High |
+| `USER_001` | 8 or more different usernames in failed SSH logins from the same IP within 5 minutes | High |
 | `PRIV_001` | A sudo success that follows a sudo failure by the same user within 2 minutes | Critical |
 | `SCAN_001` | 50 or more distinct destination ports from the same IP within 1 minute | Medium |
+| `WEB_001` | A request for `/.env` (or a variant such as `/.env.local`) or `/.git/config`. One alert per address per 10 minutes | High |
 | `EXFIL_001` | A flow whose outbound bytes are more than 3 robust standard deviations (median and MAD of log bytes) above the sending host's own history, and at least 10 times that host's median flow. Needs 30 earlier flows from the host; flows that fire are not added to its history. At most one alert per host per 10 minutes, and 30 flagged flows in a row become the host's new baseline | High |
 
 Rules use sliding windows grouped per key (source IP or username), and a rule's window resets after it fires. Windows are measured on the log timestamps, so replaying a backlog gives the same alerts as reading the lines live. They also tolerate lines that arrive out of order, and one line with a badly skewed clock cannot clear a window's history. Syslog timestamps carry no year: next year, this year and last year are tried, and the latest one no more than a day ahead of now wins, so lines on either side of New Year land in the right year. Windows idle for an hour and host baselines idle for a day are dropped.
@@ -120,22 +122,25 @@ python -m evals.run_scorecard            # full report, including every miss
 python -m evals.run_scorecard --markdown # just the table below
 ```
 
-The corpus is synthetic. I wrote it, and I also wrote and tuned the detectors, so treat these numbers as a regression check rather than evidence of how ThreatScope does on real traffic. It covers one simulated day: about 20,400 records of auth.log, dnsmasq and cron/systemd lines, plus network flow records fed in as normalized events (there is no network log parser yet). Each record belongs to one of 44 scenarios. The 27 attack scenarios name the detector that should catch them. The 17 benign ones include near-misses: password typos, an office behind one NAT address, a script retrying a stale password every minute, an admin mistyping a sudo password, page loads that open 100+ connections, a monitor checking 30 ports a minute, a large git push, CDN hostnames, and malware-hash lookups over DNS.
+The corpus is synthetic. I wrote it, and I also wrote and tuned the detectors, so treat these numbers as a regression check rather than evidence of how ThreatScope does on real traffic. It covers one simulated day: about 20,400 records of auth.log, dnsmasq and cron/systemd lines, plus network flow records fed in as normalized events (there is no network log parser yet). Each record belongs to one of 44 scenarios. The 27 attack scenarios name the detectors that should catch them. The 17 benign ones include near-misses: password typos, an office behind one NAT address, a script retrying a stale password every minute, an admin mistyping a sudo password, page loads that open 100+ connections, a monitor checking 30 ports a minute, a large git push, CDN hostnames, and malware-hash lookups over DNS.
 
-The runner sends log lines through the real parsers and every event through `DetectionPipeline._process_event`. Only alert storage is swapped for a list. An alert counts against the scenario of the event that raised it. Precision is per alert, recall is per attack scenario, and the last column counts false alerts raised on benign scenarios per 1,000 benign events.
+The runner sends log lines through the real parsers and every event through `DetectionPipeline._process_event`. Only alert storage is swapped for a list. An alert counts against the scenario of the event that raised it. Precision is per alert, recall is per attack scenario and detector it names (four scenarios name two, so there are 29 pairs), and the last column counts false alerts raised on benign scenarios per 1,000 benign events.
 
-Results on 2026-12-16:
+Results on 2026-12-25:
 
 | Detector | Alerts | TP | FP | Precision | Recall (scenarios) | False alerts / 1k benign |
 |---|---:|---:|---:|---:|---:|---:|
 | `BRUTE_001` | 13 | 13 | 0 | 100.0% | 62.5% (5/8) | 0.00 |
+| `USER_001` | 9 | 9 | 0 | 100.0% | 100.0% (4/4) | 0.00 |
 | `PRIV_001` | 9 | 1 | 8 | 11.1% | 50.0% (1/2) | 0.47 |
 | `SCAN_001` | 22 | 22 | 0 | 100.0% | 50.0% (2/4) | 0.00 |
 | `EXFIL_001` | 28 | 11 | 17 | 39.3% | 75.0% (3/4) | 1.00 |
 | `DNS_TUNNELING` | 132 | 100 | 32 | 75.8% | 66.7% (2/3) | 1.76 |
 | `DNS_DGA` | 26 | 2 | 24 | 7.7% | 50.0% (1/2) | 1.41 |
 | `LOGIN_ANOMALY` | 0 | 0 | 0 | n/a | 0.0% (0/2) | 0.00 |
-| **OVERALL** | **230** | **149** | **81** | **64.8%** | **56.0% (14/25)** | **4.63** |
+| **OVERALL** | **239** | **158** | **81** | **66.1%** | **62.1% (18/29)** | **4.63** |
+
+`USER_001`'s clean row says little. Its threshold started at 5, fired once on the office behind one NAT address, and was raised to 8 with that scenario in view.
 
 Before the fixes that came with this corpus, the same corpus gave 4,287 alerts at 9.1% precision and 195.1 false alerts per 1,000 benign events. The rule engine windowed events by arrival time instead of log time, SCAN_001 counted connections instead of distinct ports, PRIV_001 fired on every sudo, EXFIL_001 had no baseline, and the auth parser dropped IPv6 clients and keyboard-interactive failures. PRIV_001 no longer flags a sudo command that succeeds on the first try.
 
@@ -223,10 +228,11 @@ By default the server tails these files and skips any that don't exist:
 | Path | Parser | Events produced |
 |------|--------|-----------------|
 | `/var/log/auth.log` | Auth | `ssh_failed`, `ssh_success`, `ssh_invalid_user`, `sudo_command`, `sudo_failed`, `ssh_brute_force` |
+| `/var/log/nginx/access.log` (add it to the list) | Web access | `http_request` |
 | `/var/log/syslog` | Syslog | `syslog_<process>` with keyword-inferred severity |
 | `/var/log/dnsmasq.log` | DNS | `dns_query` with domain, record type, and client IP |
 
-To change the list, set `THREATSCOPE_LOG_SOURCES` to comma-separated paths. Each file's parser is picked from its name: names containing `auth`/`secure` go to the auth parser, `dns` to the dnsmasq parser, and anything else to the syslog parser.
+To change the list, set `THREATSCOPE_LOG_SOURCES` to comma-separated paths. Each file's parser is picked from its name: names containing `auth`/`secure` go to the auth parser, `dns` to the dnsmasq parser, `access` to the web access log parser, and anything else to the syslog parser.
 
 ```bash
 export THREATSCOPE_LOG_SOURCES="/var/log/secure,/var/log/dnsmasq.log"
