@@ -53,11 +53,14 @@ async def search_events(
     if order not in ("asc", "desc"):
         raise HTTPException(status_code=400, detail="Order must be 'asc' or 'desc'")
 
-    # Validate timestamps
+    # Validate timestamps and rewrite them the way they are stored. The columns
+    # are compared as text, so "2026-01-01 12:00" would sort before every
+    # "2026-01-01T..." row of that day.
+    bounds: dict[str, str] = {}
     for ts_name, ts_val in [("start", start), ("end", end)]:
         if ts_val:
             try:
-                datetime.fromisoformat(ts_val)
+                bounds[ts_name] = datetime.fromisoformat(ts_val).isoformat()
             except ValueError:
                 raise HTTPException(  # noqa: B904
                     status_code=400, detail=f"Invalid {ts_name} timestamp"
@@ -86,10 +89,10 @@ async def search_events(
         params.append(source_ip)
     if start:
         conditions.append("e.timestamp >= ?")
-        params.append(start)
+        params.append(bounds["start"])
     if end:
         conditions.append("e.timestamp <= ?")
-        params.append(end)
+        params.append(bounds["end"])
 
     where = f"WHERE {' AND '.join(conditions)}" if conditions else ""
     sort_col = {"timestamp": "e.timestamp", "severity": "e.severity", "source": "e.source"}[sort]
@@ -134,7 +137,8 @@ async def search_events(
 async def stream_events(request: Request) -> StreamingResponse:
     """Server-Sent Events stream of real-time normalized events."""
     event_bus = request.app.state.event_bus
-    queue = await event_bus.subscribe(f"sse-{id(request)}")
+    subscriber_id = f"sse-{id(request)}"
+    queue = await event_bus.subscribe(subscriber_id)
 
     async def event_generator() -> AsyncIterator[str]:
         try:
@@ -142,8 +146,10 @@ async def stream_events(request: Request) -> StreamingResponse:
                 event = await queue.get()
                 data = json.dumps(event.to_dict())
                 yield f"data: {data}\n\n"
-        except Exception:
-            await event_bus.unsubscribe(f"sse-{id(request)}")
+        finally:
+            # A client going away cancels this task, which is not an
+            # ``Exception``; only ``finally`` sees it.
+            await event_bus.unsubscribe(subscriber_id)
 
     return StreamingResponse(
         event_generator(),
