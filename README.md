@@ -11,6 +11,8 @@ ThreatScope is a real-time threat intelligence platform. It ingests system logs,
 
 It is meant for setups that need more than raw log files but can't justify enterprise SIEM pricing. Everything runs offline, with no external services or API keys required.
 
+State of this repo (2026-12-24): version 0.1.0 is tagged and `main` has fixes since. CI is green on `main`. It is a single-node, single-user tool; the open issues list what is missing.
+
 ## Screenshots
 
 Captured from a live run in demo mode (`make demo`) with real log lines tailed in. The alerts shown were raised by the rule engine and DNS classifier during the run, not seeded.
@@ -163,7 +165,7 @@ Known misses, which the runner prints as `GAP`:
 | Visualization | Recharts, D3.js (force layout) | Recharts for time-series and bar charts, D3 for the interactive network topology graph |
 | Desktop | Tauri 2.x (Rust) | ~10MB binary vs Electron's ~150MB, native system tray and notifications |
 | CI/CD | GitHub Actions | Python 3.11/3.12/3.13 matrix, frontend type-check + build, cross-platform Tauri releases |
-| Quality | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 191 tests across unit, integration, and security suites |
+| Quality | ruff, mypy (strict), pytest, ESLint | Lint + type-check enforced in CI; 195 tests across unit, integration, and security suites |
 
 ## Quick start
 
@@ -283,8 +285,8 @@ With `--debug`, interactive API docs are served at `/docs`.
 pytest tests/ -v
 
 # Run by category
-pytest tests/unit/ -v          # 137 unit tests
-pytest tests/integration/ -v   # 20 integration tests
+pytest tests/unit/ -v          # 140 unit tests
+pytest tests/integration/ -v   # 21 integration tests
 pytest tests/security/ -v      # 34 security tests
 
 # Linting and type checking
@@ -297,7 +299,7 @@ npx tsc --noEmit    # type check
 npm run build       # production build
 ```
 
-The 191 tests cover:
+The 195 tests cover:
 - Parser correctness (auth log, syslog, dnsmasq DNS queries, parser routing, edge cases, immutability)
 - Event bus pub-sub (subscribe, unsubscribe, ring buffer eviction, slow consumers)
 - Event persistence (bus-to-SQLite writes, FTS indexing of persisted rows, bad-event isolation)
